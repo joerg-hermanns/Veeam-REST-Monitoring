@@ -66,9 +66,13 @@ def world(sc):
         repos = [repo("a1", "A1", "WinLocal", 1000, 500, 1, path="D:\\Backup1"), repo("b1", "B1", "WinLocal", 1000, 490, 1, host="BKP-HOST01", path="d:\\Backup2\\"),
                  repo("a2", "A2", "LinuxLocal", 2000, 800, 1, host="lnx", path="/mnt/data/a"), repo("b2", "B2", "LinuxLocal", 2000, 800, 1, host="lnx", path="/mnt/data/b"),
                  repo("a3", "A3", "Smb", 3000, 900, 1, host="gw1", path="\\\\nas\\share\\a"), repo("b3", "B3", "Smb", 3000, 900, 1, host="gw2", path="\\\\nas\\share\\b"),
-                 repo("x1", "Other drive", "WinLocal", 1000, 500, 1, path="E:\\Backup1"), repo("x2", "Other server", "WinLocal", 1000, 500, 1, host="srv2", path="D:\\Backup1"),
-                 repo("x3", "Other disk", "LinuxLocal", 2000, 800, 1, host="lnx", path="/mnt/data2/a"), repo("x4", "Mounted disk", "WinLocal", 5000, 500, 1, path="D:\\Mount\\1"),
-                 repo("x5", "Mounted disk 2", "WinLocal", 5000, 4000, 1, path="D:\\Mount\\2"), repo("x6", "No path", "WinLocal", 1000, 500, 1, path=None),
+                 repo("x1", "Other drive", "WinLocal", 1000, 510, 1, path="E:\\Backup1"), repo("x2", "Other server", "WinLocal", 1000, 520, 1, host="srv2", path="D:\\Backup1"),
+                 repo("x3", "Other disk", "LinuxLocal", 2000, 810, 1, host="lnx", path="/mnt/data2/a"), repo("x4", "Mounted disk", "WinLocal", 5000, 540, 1, path="D:\\Mount\\1"),
+                 repo("x5", "Mounted disk 2", "WinLocal", 5000, 4000, 1, path="D:\\Mount\\2"), repo("x6", "No path", "WinLocal", 1000, 530, 1, path=None),
+                 repo("a4", "A4", "Nfs", 7000, 1234.5678, 1, host="gw1", path="nas1:/export/a"), repo("b4", "B4", "Nfs", 7000, 1234.5678, 1, host="gw2", path="nas-alias:/other/b"),
+                 repo("a5", "A5", "Nfs", 8000, 2222.25, 1, path="nas2:/a"), repo("b5", "B5", "Nfs", 7500, 2222.25, 1, path="nas2:/b"),   # same pool, sizes reported per export
+                 repo("x8", "Similar NFS 1", "Nfs", 9000, 3000.5, 1, path="nas3:/a"), repo("x9", "Similar NFS 2", "Nfs", 9000, 3000.6, 1, path="nas3:/b"),
+                 repo("y1", "Full 1", "Nfs", 100, 0, 1, path="nas4:/a"), repo("y2", "Full 2", "Nfs", 100, 0, 1, path="nas5:/b"),
                  repo("x7", "Unused", "WinLocal", 1000, 100, 0, path="D:\\Backup3")]
     proxies = [dict(id=U("p1"), name="VMware Backup Proxy", type="ViProxy", hostName="This server", isDisabled=False, isOnline=True, isOutOfDate=False),
                dict(id=U("p2"), name="Proxy 02", type="ViProxy", hostName="prx02", isDisabled=False, isOnline=not crit, isOutOfDate=False),

@@ -58,12 +58,15 @@ namespace VeeamRestMonitor
         }
 
         /// <summary>
-        /// Same location and same capacity. Clearly different free space means separate disks mounted below one drive letter;
+        /// Either exactly the same free space (e.g. several NFS exports of one volume, whose paths differ; full volumes are excluded,
+        /// because 0 is no evidence), or same location and same capacity. In the second case, clearly different free space means separate disks mounted below one drive letter;
         /// small differences are normal, because Veeam does not refresh all repositories at the same moment.
         /// </summary>
         public bool SameVolume(RepoInfo o)
         {
-            if (!FreePercent.HasValue || !o.FreePercent.HasValue || Location == null) return false;
+            if (!FreePercent.HasValue || !o.FreePercent.HasValue) return false;
+            if (FreeGB.Value > 0 && FreeGB.Value == o.FreeGB.Value) return true;
+            if (Location == null) return false;
             return string.Equals(Location, o.Location, StringComparison.OrdinalIgnoreCase)
                 && Math.Abs(CapacityGB.Value - o.CapacityGB.Value) <= CapacityGB.Value * 0.001
                 && Math.Abs(FreeGB.Value - o.FreeGB.Value) <= CapacityGB.Value * 0.1;
@@ -117,15 +120,19 @@ namespace VeeamRestMonitor
         public int JobsWarnedInWindow { get { return Jobs.Count(j => j.Warned > 0); } }
         public int JobsFailedNow { get { return Jobs.Count(j => !j.Disabled && j.LastResult == Result.Failed); } }
         public double? LastSuccessHours { get { return LastSuccess.HasValue ? (double?)Math.Max(0, (Now - LastSuccess.Value).TotalHours) : null; } }
-        /// <summary>One entry per physical volume of the used repositories, so that shared volumes count only once in totals.</summary>
-        public List<RepoInfo> UsedVolumes
+        /// <summary>Used repositories grouped by physical volume, so that shared volumes count only once in totals.</summary>
+        public List<List<RepoInfo>> UsedVolumes
         {
             get
             {
-                var volumes = new List<RepoInfo>();
-                // Lowest free space first: if the values differ slightly, the more cautious one counts.
+                var volumes = new List<List<RepoInfo>>();
                 foreach (var r in UsedRepos.Where(r => r.FreePercent.HasValue).OrderBy(r => r.FreeGB.Value))
-                    if (!volumes.Any(v => v.SameVolume(r))) volumes.Add(r);
+                {
+                    // A repository can connect groups that were separate so far.
+                    var same = volumes.Where(v => v.Any(m => m.SameVolume(r))).ToList();
+                    volumes.RemoveAll(same.Contains);
+                    volumes.Add(same.SelectMany(v => v).Concat(new[] { r }).ToList());
+                }
                 return volumes;
             }
         }
