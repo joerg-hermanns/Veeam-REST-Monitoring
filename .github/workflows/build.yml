@@ -14,10 +14,10 @@ jobs:
       - run: ./build.ps1
         shell: powershell
       - run: python tests/run_tests.py
-      - name: Paket erstellen
+      - name: Create package
         shell: powershell
         run: |
-          Copy-Item docs, prtg, README.md dist -Recurse
+          Copy-Item docs, prtg, README.md, README.de.md dist -Recurse
           Compress-Archive dist\* VeeamRestMonitor.zip
       - uses: actions/upload-artifact@v4
         with:

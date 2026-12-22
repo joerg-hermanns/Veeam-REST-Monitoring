@@ -1,93 +1,91 @@
-# Schritt 3a: Sensor in PRTG anlegen
+# Step 3a: Create the sensor in PRTG
 
-Voraussetzung: [Schritt 1](1-veeam-einrichten.md) und [Schritt 2](2-programm-einrichten.md) sind erledigt, und die EXE liegt auf dem Probe-Rechner in
-`…\PRTG Network Monitor\Custom Sensors\EXEXML`. Bei einem PRTG-Cluster muss sie auf jedem Knoten liegen und dort eingerichtet sein.
-PRTG Hosted Monitor kann den Sensor nur über eine eigene Remote-Probe ausführen.
+**English** · [Deutsch](de/3a-prtg-sensor.md)
 
-> Die Beschriftungen sind hier in Englisch wie im PRTG-Handbuch angegeben, dahinter sinngemäß auf Deutsch.
+Prerequisite: [step 1](1-set-up-veeam.md) and [step 2](2-set-up-program.md) are done, and the EXE is on the probe machine in
+`…\PRTG Network Monitor\Custom Sensors\EXEXML`. In a PRTG cluster it must be present and set up on every node.
+PRTG Hosted Monitor can only run the sensor through your own remote probe.
 
-## 3.1 Sensor hinzufügen
+## 3.1 Add the sensor
 
-1. In PRTG das Gerät deines Veeam-Servers öffnen (oder mit **Add Device / Gerät hinzufügen** anlegen).
-2. **Add Sensor / Sensor hinzufügen** → nach **EXE/Script Advanced** (Programm/Skript, Erweitert) suchen und auswählen.
-   Nicht den einfachen Typ „EXE/Script“ nehmen, der versteht nur einen einzelnen Wert.
-3. Einstellungen:
+1. In PRTG, open the device of your Veeam server (or create it with **Add Device**).
+2. **Add Sensor** → search for **EXE/Script Advanced** and select it.
+   Do not use the simple "EXE/Script" type, which only understands a single value.
+3. Settings:
 
-| Feld | Wert |
+| Field | Value |
 |---|---|
 | Sensor Name | `Veeam Backup` |
 | EXE/Script | `VeeamRestMonitor.exe` |
 | Parameters | `prtg --profile "default"` |
-| Environment | Standard belassen |
-| Security Context | Standard belassen (Konto des Probe-Dienstes) |
-| Mutex Name | leer; bei mehreren Veeam-Sensoren überall `veeam`, dann laufen sie nacheinander |
+| Environment | keep the default |
+| Security Context | keep the default (account of the probe service) |
+| Mutex Name | empty; with several Veeam sensors use `veeam` for all of them, so they run one after another |
 | Timeout (Sec.) | `60` |
-| Scanning Interval | **15 Minuten** (Vererbung ausschalten) |
+| Scanning Interval | **15 minutes** (switch off inheritance) |
 
-4. Mit **Create / Anlegen** bestätigen. Nach dem ersten Scan erscheinen die Kanäle.
+4. Confirm with **Create**. The channels appear after the first scan.
 
-## 3.2 Auf einen Blick
+## 3.2 At a glance
 
-Der Kanal **Status** fasst alles zusammen:
+The **Status** channel summarizes everything:
 
-| Wert | Sensor | Bedeutung |
+| Value | Sensor | Meaning |
 |:---:|---|---|
-| 0 | 🟢 Up | Alles in Ordnung |
-| 1 | 🟡 Warning | Sollte man sich ansehen, z. B. Speicher wird knapp |
-| 2 | 🔴 Down | Handlungsbedarf, z. B. Job fehlgeschlagen |
+| 0 | 🟢 Up | Everything is fine |
+| 1 | 🟡 Warning | Worth a look, e.g. space is getting low |
+| 2 | 🔴 Down | Action required, e.g. a job failed |
 
-Der Meldungstext des Sensors nennt die Ursachen, etwa: *“1 job(s) failed: SQL-Server; Repository Extent A has only 2.9 % free”*, mit deutschem Profil *„1 Job(s) fehlgeschlagen: SQL-Server; …“*.
-Ist der Veeam-Server nicht erreichbar, geht der Sensor mit der Fehlerursache auf Down.
+The sensor message names the causes, for example: *"1 job(s) failed: SQL-Server; Repository Extent A has only 2.9 % free"*.
+If the Veeam server cannot be reached, the sensor goes Down and shows the reason.
 
-**Tipp:** Klicke beim Kanal *Status* (oder *Lowest free space* / *Niedrigster freier Speicher*) auf die Stecknadel, um ihn zum Primärkanal zu machen.
+**Tip:** click the pin symbol of the *Status* channel (or *Lowest free space*) to make it the primary channel.
 
-**Eigene Grenzwerte:** Alle Schwellen wertet das Programm aus, sie werden über Optionen eingestellt. Das hat einen Grund: PRTG übernimmt Grenzwerte
-aus einem Skript nur beim allerersten Scan. Zusätzliche Grenzwerte kannst du in PRTG jederzeit pro Kanal setzen.
+**Your own limits:** the program evaluates all thresholds itself, and you set them through options. The reason: PRTG accepts limits
+from a script only during the very first scan. You can add further limits per channel in PRTG at any time.
 
-## 3.3 Optional: „OK / Warning / Error“ statt 0 / 1 / 2
+## 3.3 Optional: "OK / Warning / Error" instead of 0 / 1 / 2
 
-1. Die Datei aus `prtg\lookups` – `veeamrestmonitor.status.ovl` (Englisch) oder `veeamrestmonitor.status.de.ovl` (Deutsch), passend zur Sprache des Profils – auf den **PRTG-Core-Server** nach `…\PRTG Network Monitor\lookups\custom` kopieren.
+1. Copy the file from `prtg\lookups` – `veeamrestmonitor.status.ovl` (English) or `veeamrestmonitor.status.de.ovl` (German), matching the profile's language – to `…\PRTG Network Monitor\lookups\custom` on the **PRTG core server**.
 2. In PRTG: **Setup → System Administration → Administrative Tools → Load Lookups and File Lists**.
-3. Den Sensor **neu anlegen**, diesmal mit den Parametern `prtg --profile "default" --lookups`.
+3. **Recreate** the sensor, this time with the parameters `prtg --profile "default" --lookups`.
 
-## 3.4 Varianten
+## 3.4 Variants
 
-| Ziel | Parameters |
+| Goal | Parameters |
 |---|---|
-| Wochenbetrachtung | `prtg --profile "default" --interval 7d` |
-| Zusätzlich HTML-Dashboard schreiben (eine Abfrage für beides) | `prtg --profile "default" --html "C:\inetpub\wwwroot\veeam.html"` |
-| Getrennte Sensoren für Jobs und Speicher | `prtg --profile "default" --view jobs` und `… --view repos` |
-| Viele Repositories (PRTG erlaubt offiziell 50 Kanäle) | `prtg --profile "default" --view repos --max-repos 20` |
-| Deutsche Kanalnamen und Meldungen, unabhängig vom Profil | `prtg --profile "default" --lang de` |
-| Testjobs ausnehmen | `prtg --profile "default" --exclude-jobs "Test*,Lab*"` |
+| Weekly view | `prtg --profile "default" --interval 7d` |
+| Also write the HTML dashboard (one query for both) | `prtg --profile "default" --html "C:\inetpub\wwwroot\veeam.html"` |
+| Separate sensors for jobs and storage | `prtg --profile "default" --view jobs` and `… --view repos` |
+| Many repositories (PRTG officially supports 50 channels) | `prtg --profile "default" --view repos --max-repos 20` |
+| German channel names and messages, regardless of the profile | `prtg --profile "default" --lang de` |
+| Exclude test jobs | `prtg --profile "default" --exclude-jobs "Test*,Lab*"` |
 
-**Ohne Profil, mit Zugangsdaten aus PRTG:** Windows-Zugangsdaten am Gerät hinterlegen, *Environment* auf **Set placeholders as environment values**
-stellen und als Parameter `prtg --prtg-env --thumbprint <SHA-256>` eintragen. Das Profil ist die sicherere Wahl: PRTG selbst weist darauf hin, dass
-dabei Kennwörter in Umgebungsvariablen stehen und Parameter im Sensor-Protokoll landen. Schreibe deshalb nie ein Kennwort direkt in die Parameter.
+**Without a profile, using credentials from PRTG:** store Windows credentials on the device, set *Environment* to **Set placeholders as
+environment values** and enter `prtg --prtg-env --thumbprint <SHA-256>` as parameters. The profile is the safer choice: PRTG itself points
+out that passwords then end up in environment variables, and that parameters appear in the sensor log. So never write a password directly into the parameters.
 
-## 3.5 Last auf dem Monitoring-Server
+## 3.5 Load on the monitoring server
 
-- Kompiliertes Programm statt PowerShell-Skript: auf einem Entwicklungsrechner gegen einen Testserver gemessen rund 0,16 s Laufzeit und 0,15 s CPU-Zeit pro Scan, dann beendet es sich.
-  Real kommt die Antwortzeit deines Veeam-Servers hinzu; `test` zeigt sie an.
-- Etwa 9 HTTPS-Anfragen pro Scan über eine wiederverwendete Verbindung; gefiltert wird auf dem Veeam-Server.
-- Ein Scan alle 15 Minuten reicht für Backups völlig. Lange Intervalle wie `30d` lesen mehr Daten – dafür besser einen eigenen, stündlichen Sensor anlegen.
-- Hartes Zeitlimit (50 s), damit nie Prozesse hängen bleiben.
+- Compiled program instead of a PowerShell script: measured on a development machine against a test server, a scan took about 0.16 s and 0.15 s of CPU time, then the program exits.
+  In practice the response time of your Veeam server is added; `test` displays it.
+- About 9 HTTPS requests per scan over one reused connection; filtering takes place on the Veeam server.
+- One scan every 15 minutes is plenty for backups. Long intervals such as `30d` read more data – use a separate, hourly sensor for those.
+- Hard time limit (50 s), so processes never hang.
 
-## 3.6 Fehlersuche
+## 3.6 Troubleshooting
 
-Die Meldungen erscheinen in der Sprache des Profils, hier Englisch / Deutsch:
-
-| Meldung | Lösung |
+| Message | Solution |
 |---|---|
-| *Profile … not found or not readable* / Profil … nicht gefunden oder nicht lesbar | `setup` auf **diesem Probe-Rechner** ausführen. Läuft der Sensor unter anderen Windows-Zugangsdaten, braucht dieses Konto Leserechte auf die Profildatei |
-| *Veeam rejected the login* / Anmeldung an Veeam abgelehnt | Kennwort und Rolle prüfen; bei MFA das Konto als Dienstkonto markieren (Schritt 1.5). Sensor bis dahin **pausieren**, damit das Konto nicht durch wiederholte Fehlversuche gesperrt wird |
-| *TLS certificate … has changed* / Zertifikat hat sich geändert | Wurde es absichtlich erneuert? Dann `setup` erneut ausführen. Sonst der Ursache nachgehen |
-| *Cannot connect to …* / Keine Verbindung | Schritt 1.2 auf dem Probe-Rechner wiederholen |
-| *Timeout* / Zeitüberschreitung | `--timeout 110` anhängen und im Sensor den Timeout auf 120 setzen |
-| Kanal *Data transferred* / „Daten übertragen“ fehlt | Benötigt Veeam 12.3 oder neuer |
-| Umfangreichere Diagnose | Sensor → Einstellungen → **Result Handling** auf Speichern stellen; Ergebnis liegt unter `C:\ProgramData\Paessler\PRTG Network Monitor\Logs\sensors` |
+| Profile … not found or not readable | Run `setup` on **this probe machine**. If the sensor runs under other Windows credentials, that account needs read access to the profile file |
+| Veeam rejected the login | Check password and role; with MFA, mark the account as a service account (step 1.5). **Pause** the sensor until then, so repeated failed attempts do not lock the account |
+| The TLS certificate … has changed | Was it renewed on purpose? Then run `setup` again. Otherwise investigate the cause |
+| Cannot connect to … | Repeat step 1.2 on the probe machine |
+| Timeout | Append `--timeout 110` and set the sensor's timeout to 120 |
+| *Data transferred* channel is missing | Requires Veeam 12.3 or newer |
+| More detailed diagnosis | Sensor → Settings → set **Result Handling** to store the result; you find it in `C:\ProgramData\Paessler\PRTG Network Monitor\Logs\sensors` |
 
-Den Sensoraufruf kannst du auch von Hand ausführen und dir das XML ansehen:
+You can also run the sensor call by hand and look at the XML:
 
 ```powershell
 .\VeeamRestMonitor.exe prtg --profile "default"

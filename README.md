@@ -1,65 +1,65 @@
 # Veeam-REST-Monitoring
 
-Überwacht **Veeam Backup & Replication 12 und 13** über die REST API – als eigenständiges **HTML-Dashboard** und als **PRTG-Sensor**. Eine einzige kleine EXE, keine Installation, nur lesender Zugriff.
+**English** · [Deutsch](README.de.md)
 
-![Dashboard mit Demodaten](docs/dashboard.png)
+Monitors **Veeam Backup & Replication 12 and 13** through the REST API – as a standalone **HTML dashboard** and as a **PRTG sensor**. One small EXE, no installation, read-only access.
 
-## Was wird überwacht?
+![Dashboard with demo data](docs/dashboard.png)
 
-- **Jobs:** aktiv, laufend, deaktiviert, fehlerhaft im Intervall, weiterhin fehlerhaft, mit Warnung
-- **Datenmenge:** im Intervall übertragen und gelesen
-- **Repositories:** in Verwendung, offline, freier Speicher gesamt und je Repository
-- **Zusätzlich:** Zeit seit dem letzten erfolgreichen Backup (erkennt, wenn *gar nichts* mehr läuft), Proxys, Alter der Konfigurationssicherung, Malware-Ereignisse, Lizenzlaufzeit
+## What does it monitor?
 
-Das Auswertungsintervall ist frei wählbar (`90m`, `24h`, `7d` …), ebenso alle Schwellwerte.
+- **Jobs:** enabled, running, disabled, failed in the interval, still failing, with warnings
+- **Data volume:** transferred and read in the interval
+- **Repositories:** in use, offline, free space in total and per repository
+- **Also:** time since the last successful backup (notices when *nothing* runs any more), proxies, configuration backup age, malware events, license term
 
-## In drei Schritten
+The evaluation interval is freely selectable (`90m`, `24h`, `7d` …), and so are all thresholds.
 
-1. [Lesekonto in Veeam einrichten](docs/1-veeam-einrichten.md)
-2. [Programm einrichten](docs/2-programm-einrichten.md) – ein Assistent führt durch alles
-3. [PRTG-Sensor anlegen](docs/3a-prtg-sensor.md) und/oder [HTML-Dashboard nutzen](docs/3b-dashboard.md)
+## Three steps
 
-Nachschlagen: [Metriken, Schwellwerte und Optionen](docs/4-metriken-und-optionen.md)
+1. [Set up a read-only account in Veeam](docs/1-set-up-veeam.md)
+2. [Set up the program](docs/2-set-up-program.md) – a wizard guides you through it
+3. [Create the PRTG sensor](docs/3a-prtg-sensor.md) and/or [use the HTML dashboard](docs/3b-dashboard.md)
+
+Reference: [metrics, thresholds and options](docs/4-metrics-and-options.md)
 
 ```powershell
 .\VeeamRestMonitor.exe setup
 ```
 
-## Sprache
+## Language
 
-Das Programm arbeitet standardmäßig auf **Englisch**. Deutsch wählst du im Einrichtungsassistenten (erste Frage) oder mit `--lang de`:
+The program uses **English** by default. Choose German in the setup wizard (first question) or with `--lang de`:
 
 ```powershell
 .\VeeamRestMonitor.exe setup --lang de
 ```
 
-Die Auswahl wird im Profil gespeichert und gilt für Dashboard, PRTG-Sensor und Meldungen. `--lang` am einzelnen Aufruf hat Vorrang.
+The choice is stored in the profile and applies to the dashboard, the PRTG sensor and all messages. `--lang` on a single call takes precedence.
 
-## Eigenschaften
+## Features
 
-- **Sparsam:** kompiliertes Programm, etwa 9 Anfragen je Scan, beendet sich sofort wieder
-- **Sicher:** Rolle *Backup Viewer* genügt, Kennwort per DPAPI verschlüsselt, Zertifikat wird fest hinterlegt statt die Prüfung abzuschalten
-- **Ehrlich:** Fehlende oder unvollständige Daten werden gemeldet und nie als „OK“ dargestellt
+- **Lightweight:** compiled program, about 9 requests per scan, exits immediately
+- **Secure:** the *Backup Viewer* role is sufficient, the password is encrypted with DPAPI, and the certificate is pinned instead of switching validation off
+- **Honest:** missing or incomplete data is reported and never shown as "OK"
 
-## Selbst bauen
+## Build it yourself
 
-Es genügt Windows; verwendet wird der im .NET Framework enthaltene C#-Compiler.
+All you need is Windows; the build uses the C# compiler included in the .NET Framework.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Die Tests laufen gegen einen simulierten Veeam-Server (benötigt Python 3.11+ und `openssl` im Pfad):
+The tests run against a simulated Veeam server (requires Python 3.11+ and `openssl` in the path):
 
 ```powershell
 python tests/run_tests.py
 ```
 
-## Stand der Erprobung
+## Test status
 
-Entwickelt anhand der offiziellen [OpenAPI-Spezifikationen](https://helpcenter.veeam.com/references/vbr/13/rest/) (1.1-rev0 bis 1.3-rev3) und getestet gegen einen Simulator.
-Ein Test an einem echten Veeam-Server und in einer echten PRTG-Installation steht noch aus.
+Developed from the official [OpenAPI specifications](https://helpcenter.veeam.com/references/vbr/13/rest/) (1.1-rev0 to 1.3-rev3) and tested against a simulator.
+It has not yet been tested with a real Veeam server or a real PRTG installation.
 
-*English: dashboard and PRTG sensor for Veeam B&R 12/13 via REST API. The program itself is in English by default; `VeeamRestMonitor.exe help` lists all options.*
-
-Kein offizielles Produkt von Veeam oder Paessler. Die Produktnamen sind Marken ihrer Inhaber.
+Not an official product of Veeam or Paessler. Product names are trademarks of their respective owners.

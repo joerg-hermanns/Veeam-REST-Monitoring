@@ -1,5 +1,7 @@
 # Schritt 2: Programm einrichten
 
+[English](../2-set-up-program.md) · **Deutsch**
+
 **Wo?** Auf dem Rechner, der später abfragt. Für PRTG ist das der **Probe-Rechner**: meist der PRTG-Server selbst, bei einer
 Remote-Probe deren Rechner. Profile lassen sich nicht auf andere Rechner kopieren.
 
@@ -8,7 +10,7 @@ Benötigt wird Windows 10/11 oder Windows Server 2016 und neuer mit .NET Framewo
 ## 2.1 Dateien bereitstellen
 
 1. `VeeamRestMonitor.exe` und `VeeamRestMonitor.exe.config` in einen Ordner kopieren.
-   Die Dateien stammen aus dem Paket unter *Releases*, falls vorhanden, oder nach dem [Selbstbau](../README.md#selbst-bauen) aus dem Ordner `dist`.
+   Die Dateien stammen aus dem Paket unter *Releases*, falls vorhanden, oder nach dem [Selbstbau](../../README.de.md#selbst-bauen) aus dem Ordner `dist`.
    - Für PRTG gleich hierhin: `C:\Program Files (x86)\PRTG Network Monitor\Custom Sensors\EXEXML`
    - Nur für das Dashboard: beliebig, z. B. `C:\Tools\VeeamRestMonitor`
 2. Aus dem Internet geladene Dateien blockiert Windows eventuell. Rechtsklick auf die EXE → **Eigenschaften** → unten **Zulassen** anhaken → **OK**.

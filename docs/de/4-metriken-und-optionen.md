@@ -1,5 +1,7 @@
 # Metriken und Optionen
 
+[English](../4-metrics-and-options.md) · **Deutsch**
+
 ## Wie gezählt wird
 
 - **Intervall:** Gezählt werden Läufe, die im Zeitraum **beendet** wurden. Ein Lauf, der vor 30 Stunden begann und vor einer Stunde scheiterte, zählt also in den letzten 24 Stunden. Maßgeblich ist die Uhr des Backup-Servers.

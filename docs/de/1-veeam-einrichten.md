@@ -1,5 +1,7 @@
 # Schritt 1: Zugang in Veeam einrichten
 
+[English](../1-set-up-veeam.md) · **Deutsch**
+
 Ziel: ein eigenes Konto, das in Veeam **nur lesen** darf. Dauer: etwa 10 Minuten.
 Du brauchst einmalig ein Konto mit der Rolle *Backup Administrator* in der Veeam-Konsole.
 
