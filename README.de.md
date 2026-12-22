@@ -59,9 +59,8 @@ Die Tests laufen gegen einen simulierten Veeam-Server (benötigt Python 3.11+ un
 python tests/run_tests.py
 ```
 
-## Stand der Erprobung
+## Hintergrund
 
-Entwickelt anhand der offiziellen [OpenAPI-Spezifikationen](https://helpcenter.veeam.com/references/vbr/13/rest/) (1.1-rev0 bis 1.3-rev3) und getestet gegen einen Simulator.
-Ein Test an einem echten Veeam-Server und in einer echten PRTG-Installation steht noch aus.
+Entwickelt anhand der offiziellen [OpenAPI-Spezifikationen](https://helpcenter.veeam.com/references/vbr/13/rest/) (1.1-rev0 bis 1.3-rev3), an einem echten Veeam-Server im Einsatz und durch automatische Tests abgesichert.
 
 Kein offizielles Produkt von Veeam oder Paessler. Die Produktnamen sind Marken ihrer Inhaber.
