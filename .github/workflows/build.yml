@@ -21,7 +21,7 @@ jobs:
       - name: Create package
         shell: powershell
         run: |
-          Copy-Item docs, prtg, tools, README.md, README.de.md dist -Recurse
+          Copy-Item docs, prtg, tools, README.md, README.de.md, SECURITY.md, SECURITY.de.md dist -Recurse
           Compress-Archive dist\* VeeamRestMonitor.zip
       - uses: actions/upload-artifact@v4
         with:

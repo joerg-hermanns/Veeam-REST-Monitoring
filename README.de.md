@@ -2,6 +2,16 @@
 
 [English](README.md) · **Deutsch**
 
+> [!WARNING]
+> **Hobbyprojekt – Nutzung auf eigenes Risiko, kein Support.**
+> Dies ist ein privates Hobbyprojekt. Wer es installiert, betreibt oder forkt, tut das **ganz auf eigenes Risiko**.
+> Es gibt **keine Gewährleistung und keinen Support**: Ich kann und werde keine Fragen beantworten, nicht bei der Installation helfen und Fehler nicht auf Anfrage beheben.
+> Das Programm liest nur aus Veeam, kann aber Fehler enthalten und ein Problem übersehen. Verlass dich nicht allein darauf:
+> Behalte Veeam selbst im Blick und teste regelmäßig, ob sich deine Backups wiederherstellen lassen.
+>
+> **Echte Sicherheitslücke gefunden?** Über einen Hinweis bin ich sehr dankbar – bitte vertraulich über
+> *Security → Report a vulnerability* auf GitHub melden (siehe [SECURITY.de.md](SECURITY.de.md)), nicht als öffentliches Issue.
+
 Überwacht **Veeam Backup & Replication 12 und 13** über die REST API – als eigenständiges **HTML-Dashboard** und als **PRTG-Sensor**. Eine einzige kleine EXE, keine Installation, nur lesender Zugriff.
 
 ![Dashboard mit Demodaten](docs/de/dashboard.png)

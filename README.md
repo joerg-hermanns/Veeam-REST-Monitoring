@@ -2,6 +2,16 @@
 
 **English** · [Deutsch](README.de.md)
 
+> [!WARNING]
+> **Hobby project – use at your own risk, no support.**
+> This is a private hobby project. Anyone who installs, runs or forks it does so **entirely at their own risk**.
+> There is **no warranty and no support**: I cannot and will not answer questions, help with installations or fix problems on request.
+> The program only reads from Veeam, but it can contain errors and miss a problem. Do not rely on it as your only check:
+> keep an eye on Veeam itself and test regularly that your backups can be restored.
+>
+> **Found a real security vulnerability?** I would be very grateful for a hint – please report it privately via
+> *Security → Report a vulnerability* on GitHub (see [SECURITY.md](SECURITY.md)), not as a public issue.
+
 Monitors **Veeam Backup & Replication 12 and 13** through the REST API – as a standalone **HTML dashboard** and as a **PRTG sensor**. One small EXE, no installation, read-only access.
 
 ![Dashboard with demo data](docs/dashboard.png)
