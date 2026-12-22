@@ -18,7 +18,7 @@ namespace VeeamRestMonitor
         static int Main(string[] args)
         {
             string cmd = args.Length > 0 && !args[0].StartsWith("--") ? args[0].ToLowerInvariant() : (args.Length > 0 ? "prtg" : "");
-            // Die Hilfe wertet keine Einstellungen aus, soll aber --lang beachten.
+            // Help does not evaluate any settings but should respect --lang.
             for (int i = 0; i < args.Length; i++)
                 if (args[i].ToLowerInvariant() == "--lang=de" || args[i].ToLowerInvariant() == "--lang" && i + 1 < args.Length && args[i + 1].ToLowerInvariant() == "de") L.English = false;
             if (cmd == "help" || Array.IndexOf(args, "--help") >= 0) { Console.WriteLine(Help.Text); return 0; }
@@ -26,7 +26,7 @@ namespace VeeamRestMonitor
             if (cmd == "prtg") return Prtg(args);
 
             bool doubleClick = cmd == "" && !Console.IsInputRedirected;
-            if (cmd == "" && !doubleClick) return Prtg(args); // PRTG ohne Parameter: nie auf Eingaben warten
+            if (cmd == "" && !doubleClick) return Prtg(args); // PRTG without parameters: never wait for input
             int rc;
             try
             {
@@ -50,17 +50,17 @@ namespace VeeamRestMonitor
         static void Emit(string xml)
         {
             if (Interlocked.Exchange(ref _written, 1) != 0) { Thread.Sleep(Timeout.Infinite); return; }
-            byte[] b = Encoding.ASCII.GetBytes(xml); // bereits maskiert, dadurch unabhängig von der Codepage
+            byte[] b = Encoding.ASCII.GetBytes(xml); // already escaped, therefore independent of the code page
             using (Stream o = Console.OpenStandardOutput()) o.Write(b, 0, b.Length);
         }
 
-        /// <summary>Gibt unter allen Umständen genau ein gültiges PRTG-Dokument aus und endet mit Code 0.</summary>
+        /// <summary>Always prints exactly one valid PRTG document, whatever happens, and exits with code 0.</summary>
         static int Prtg(string[] args)
         {
             try
             {
                 Settings s = Settings.Parse(args.Length == 0 ? new[] { "prtg" } : args);
-                // Notbremse, falls DNS oder ein tröpfelnder Server die normalen Zeitlimits umgeht
+                // Emergency brake in case DNS or a trickling server bypasses the regular timeouts
                 using (new Timer(delegate
                 {
                     Emit(PrtgWriter.Error(L.T("Zeitüberschreitung bei der Abfrage von ", "Timeout while querying ") + s.Server));
@@ -112,7 +112,7 @@ namespace VeeamRestMonitor
                 }
                 catch (MonitorException ex)
                 {
-                    // Eine veraltete "grüne" Seite wäre irreführend: Fehler sichtbar in die Datei schreiben.
+                    // An outdated "green" page would be misleading: write the error visibly to the file.
                     HtmlReport.SaveError(ex.Message, s, file);
                     if (s.Watch <= 0) throw;
                     Console.Error.WriteLine(DateTime.Now.ToString("HH:mm:ss") + "  " + L.T("Fehler: ", "Error: ") + ex.Message);

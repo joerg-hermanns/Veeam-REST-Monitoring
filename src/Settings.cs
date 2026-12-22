@@ -10,7 +10,7 @@ using System.Xml;
 
 namespace VeeamRestMonitor
 {
-    /// <summary>Alle Einstellungen. Reihenfolge: Standardwerte, Profil, PRTG-Umgebungsvariablen, Kommandozeile.</summary>
+    /// <summary>All settings. Order: defaults, profile, PRTG environment variables, command line.</summary>
     public class Settings
     {
         public string Command = "";
@@ -46,7 +46,7 @@ namespace VeeamRestMonitor
 
         public TimeSpan Window { get { return Fmt.ParseInterval(Interval); } }
 
-        // Diese Namen gelten gleichermaßen im Profil und (mit --) auf der Kommandozeile.
+        // These names apply both in the profile and (with --) on the command line.
         static readonly string[] Flags = { "insecure", "admin-checks", "ignore-job-warnings", "lookups", "open" };
         static readonly string[] Stored = {
             "server", "port", "user", "password", "client-id", "client-secret", "thumbprint", "insecure", "api-version", "admin-checks",
@@ -113,7 +113,7 @@ namespace VeeamRestMonitor
         {
             v = v.Trim().TrimEnd('/');
             if (v.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) v = v.Substring(8);
-            // host:port, aber keine nackte IPv6-Adresse
+            // host:port, but not a bare IPv6 address
             int c = v.LastIndexOf(':'), p;
             if (c > 0 && (v.IndexOf(':') == c || v[c - 1] == ']') && int.TryParse(v.Substring(c + 1), out p)) { Port = p; v = v.Substring(0, c); }
             if (Uri.CheckHostName(v.Trim('[', ']')) == UriHostNameType.Unknown)
@@ -190,7 +190,7 @@ namespace VeeamRestMonitor
             if (Port < 1 || Port > 65535) throw new MonitorException(L.T("Ungültiger Port.", "Invalid port."));
             if (Timeout < 5 || Timeout > 890) throw new MonitorException(L.T("--timeout muss zwischen 5 und 890 Sekunden liegen.", "--timeout must be between 5 and 890 seconds."));
             if (MaxRepos < 0) MaxRepos = 0;
-            TimeSpan w = Window; // prüft das Format
+            TimeSpan w = Window; // validates the format
         }
 
         public void RequireCredentials()
@@ -239,9 +239,9 @@ namespace VeeamRestMonitor
         }
 
         /// <summary>
-        /// Profile liegen in %ProgramData%\VeeamRestMonitor\profiles. Kennwörter sind per DPAPI (Maschinenbereich) verschlüsselt,
-        /// damit auch der PRTG-Probe-Dienst (SYSTEM) sie lesen kann. Da DPAPI im Maschinenbereich jeden lokalen Prozess
-        /// entschlüsseln lässt, schützt zusätzlich die Datei-ACL (SYSTEM, Administratoren, Ersteller).
+        /// Profiles are stored in %ProgramData%\VeeamRestMonitor\profiles. Passwords are encrypted with DPAPI (machine scope)
+        /// so that the PRTG probe service (SYSTEM) can read them too. Since machine-scope DPAPI lets any local process decrypt,
+        /// the file ACL (SYSTEM, administrators, creator) provides additional protection.
         /// </summary>
         public static class ProfileStore
         {
@@ -279,7 +279,7 @@ namespace VeeamRestMonitor
                 }
                 catch (IOException)
                 {
-                    // Bei fehlenden Ordnerrechten meldet Windows "nicht gefunden"; deshalb den Pfad nennen.
+                    // Windows reports "not found" when folder permissions are missing, so mention the path.
                     throw new MonitorException(L.T("Profil '" + name + "' nicht gefunden oder nicht lesbar (" + path + "). Bitte auf diesem Rechner 'VeeamRestMonitor.exe setup' ausführen.",
                                                    "Profile '" + name + "' not found or not readable (" + path + "). Run 'VeeamRestMonitor.exe setup' on this machine."));
                 }
@@ -314,7 +314,7 @@ namespace VeeamRestMonitor
                 fs.SetAccessRuleProtection(true, false);
                 foreach (var id in ids) fs.AddAccessRule(new FileSystemAccessRule(id, FileSystemRights.FullControl, AccessControlType.Allow));
 
-                // Neu anlegen (mit ACL von Anfang an) statt überschreiben, damit nie eine offen lesbare Fassung existiert.
+                // Create a new file (with the ACL from the start) instead of overwriting, so an openly readable version never exists.
                 string tmp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
                 try
                 {

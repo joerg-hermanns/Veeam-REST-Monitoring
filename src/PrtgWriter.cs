@@ -6,14 +6,14 @@ using System.Text;
 
 namespace VeeamRestMonitor
 {
-    /// <summary>Ausgabe für den PRTG-Sensortyp "Programm/Skript (Erweitert)".</summary>
+    /// <summary>Output for the PRTG sensor type "EXE/Script Advanced".</summary>
     public static class PrtgWriter
     {
         const int MaxChannels = 50;
 
         static string Clean(string s, int max)
         {
-            s = (s ?? "").Replace('#', ' '); // PRTG schneidet Meldungen am # ab
+            s = (s ?? "").Replace('#', ' '); // PRTG cuts messages off at #
             return s.Length > max ? s.Substring(0, max - 1) + "…" : s;
         }
 
@@ -50,8 +50,8 @@ namespace VeeamRestMonitor
         {
             const double GB = 1024.0 * 1024 * 1024;
             var c = new Channels();
-            // Alle Schwellwerte wertet das Programm selbst aus und verdichtet sie zu diesem Kanal. Grund: PRTG übernimmt Grenzwerte
-            // aus dem Skript nur beim ersten Scan; so wirken spätere Änderungen am Profil trotzdem sofort.
+            // The program evaluates all thresholds itself and condenses them into this channel. Reason: PRTG accepts limits
+            // from the script only during the first scan; this way later profile changes still take effect immediately.
             if (s.Lookups) c.Add("Status", (int)x.Status, "Custom", "<valuelookup>veeamrestmonitor.status" + (L.English ? "" : ".de") + "</valuelookup>");
             else c.Add("Status", (int)x.Status, "Custom", "<customunit>(0=OK 1=Warn 2=Err)</customunit><limitmode>1</limitmode><limitmaxwarning>0.5</limitmaxwarning><limitmaxerror>1.5</limitmaxerror>");
 
@@ -87,7 +87,7 @@ namespace VeeamRestMonitor
                 if (x.ConfigBackup.HasValue) c.Add(L.T("Alter Konfigurationssicherung", "Configuration backup age"), Math.Max(0, (x.Now - x.ConfigBackup.Value).TotalHours), "TimeHours", "");
                 if (x.LicenseDays.HasValue) c.Add(L.T("Lizenz Resttage", "License days left"), Math.Floor(x.LicenseDays.Value), "Custom", "<customunit>" + L.T("Tage", "days") + "</customunit>");
 
-                // Alphabetisch, damit dieselben Repositories bei jedem Scan dieselben Kanäle behalten.
+                // Alphabetical, so the same repositories keep the same channels in every scan.
                 int max = Math.Min(s.MaxRepos, (MaxChannels - c.Count) / 2);
                 foreach (var r in sized.Take(max))
                 {

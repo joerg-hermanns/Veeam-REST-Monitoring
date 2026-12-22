@@ -5,7 +5,7 @@ using System.Text;
 
 namespace VeeamRestMonitor
 {
-    /// <summary>Erwarteter Fehler mit verständlicher Meldung für den Anwender (kein Stacktrace).</summary>
+    /// <summary>Expected error with a message the user can understand (no stack trace).</summary>
     public class MonitorException : Exception
     {
         public MonitorException(string message) : base(message) { }
@@ -14,10 +14,10 @@ namespace VeeamRestMonitor
 
     public static class L
     {
-        /// <summary>Englisch ist Standard; Deutsch per --lang de oder im Profil.</summary>
+        /// <summary>English is the default; German via --lang de or in the profile.</summary>
         public static bool English = true;
 
-        /// <summary>Sprachkürzel normalisieren: en/english, de/deutsch/german.</summary>
+        /// <summary>Normalizes the language code: en/english, de/deutsch/german.</summary>
         public static string Parse(string v)
         {
             v = (v ?? "").Trim().ToLowerInvariant();
@@ -66,7 +66,7 @@ namespace VeeamRestMonitor
             return L.English ? v + " ago" : "vor " + v + (v.EndsWith("Tage") ? "n" : "");
         }
 
-        /// <summary>Intervall lesen: "24h", "7d", "90m"; eine reine Zahl bedeutet Stunden.</summary>
+        /// <summary>Parses an interval: "24h", "7d", "90m"; a plain number means hours.</summary>
         public static TimeSpan ParseInterval(string s)
         {
             string t = (s ?? "").Trim().ToLowerInvariant();
@@ -82,7 +82,7 @@ namespace VeeamRestMonitor
             return TimeSpan.FromMinutes(v * factor);
         }
 
-        /// <summary>Text für XML/HTML maskieren. Nicht-ASCII wird zu Zeichenreferenzen, damit die Konsolen-Codepage egal ist.</summary>
+        /// <summary>Escapes text for XML/HTML. Non-ASCII becomes character references, so the console code page does not matter.</summary>
         public static string Xml(string s)
         {
             if (string.IsNullOrEmpty(s)) return "";
@@ -106,7 +106,7 @@ namespace VeeamRestMonitor
             return sb.ToString();
         }
 
-        /// <summary>Einfacher Platzhaltervergleich mit * (ohne Beachtung der Groß-/Kleinschreibung).</summary>
+        /// <summary>Simple wildcard comparison with * (case-insensitive).</summary>
         public static bool Match(string pattern, string text)
         {
             string rx = "^" + System.Text.RegularExpressions.Regex.Escape(pattern.Trim()).Replace("\\*", ".*") + "$";
@@ -121,7 +121,7 @@ namespace VeeamRestMonitor
         }
     }
 
-    /// <summary>Tolerante Zugriffe auf das von JavaScriptSerializer gelieferte Objektmodell.</summary>
+    /// <summary>Tolerant access to the object model returned by JavaScriptSerializer.</summary>
     public static class J
     {
         public static object Get(object o, string key)
@@ -157,7 +157,7 @@ namespace VeeamRestMonitor
             string s = Str(o, key);
             DateTimeOffset d;
             if (s == null || !DateTimeOffset.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out d)) return null;
-            return d.Year < 2000 ? null : (DateTimeOffset?)d; // Veeam nutzt 0001/1900 als "leer"
+            return d.Year < 2000 ? null : (DateTimeOffset?)d; // Veeam uses 0001/1900 as "empty"
         }
 
         public static object[] Arr(object o, string key)

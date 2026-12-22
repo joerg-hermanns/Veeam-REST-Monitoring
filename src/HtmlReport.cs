@@ -7,7 +7,7 @@ using System.Text;
 
 namespace VeeamRestMonitor
 {
-    /// <summary>Erzeugt eine eigenständige HTML-Datei ohne externe Abhängigkeiten.</summary>
+    /// <summary>Creates a self-contained HTML file without external dependencies.</summary>
     public static class HtmlReport
     {
         static string E(string s) { return Fmt.Xml(s); }
@@ -22,7 +22,7 @@ namespace VeeamRestMonitor
             Write(file, Page(s, b.ToString()));
         }
 
-        /// <summary>Erst temporär schreiben, dann austauschen: ein Webserver liefert nie eine halbe Seite aus.</summary>
+        /// <summary>Write to a temporary file first, then swap: a web server never delivers half a page.</summary>
         static void Write(string file, string html)
         {
             file = Path.GetFullPath(file);
@@ -133,7 +133,7 @@ namespace VeeamRestMonitor
             return r.FreePercent < s.FreeWarn ? Level.Warning : Level.Ok;
         }
 
-        // ---------------------------------------------------------------- Diagramme
+        // ---------------------------------------------------------------- Charts
 
         class Bucket { public DateTime From, To; public string Label; public int Ok, Warn, Fail; public double Bytes; }
 
@@ -222,7 +222,7 @@ namespace VeeamRestMonitor
             b.Append("</div></div></div>");
         }
 
-        // ---------------------------------------------------------------- Tabellen
+        // ---------------------------------------------------------------- Tables
 
         static void Head(StringBuilder b, string title, params string[] cols)
         {

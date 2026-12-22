@@ -1,4 +1,4 @@
-"""Simulierter Veeam-REST-Server (nur für Tests/Demo). Der Benutzername wählt das Szenario: ok, crit, viewer, busy, empty, broken, slow."""
+"""Simulated Veeam REST server (for tests/demos only). The user name selects the scenario: ok, crit, viewer, busy, empty, broken, slow."""
 import http.server, json, random, ssl, subprocess, sys, threading, time, urllib.parse, uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -23,7 +23,7 @@ def world(sc):
         sid = U(f"{name}{start}{result}")
         sess.append(dict(id=sid, name=name, jobId=job, sessionType=typ, creationTime=iso(start), endTime=iso(start + timedelta(minutes=minutes)),
                          state="Stopped", progressPercent=100, result=dict(result=result, message=msg, isCanceled=False), usn=1))
-        for k in range(2):   # Task-Zeiten ohne Zeitzone, wie im Beispiel der Veeam-Spezifikation
+        for k in range(2):   # task times without time zone, as in the example of the Veeam specification
             tasks.append(dict(id=U(sid + str(k)), type="Backup", sessionId=sid, sessionType=typ, name=f"vm{k}", creationTime=start.replace(tzinfo=None).isoformat(),
                               endTime=None, state="Stopped", progress=dict(transferredSize=size // 2, readSize=size, processedSize=size * 4, duration="00:10:00")))
         return sid
@@ -35,7 +35,7 @@ def world(sc):
         status = "Inactive"
         if sc == "crit" and n == "SQL-Server":
             run(jid, n, "BackupJob", NOW - timedelta(minutes=30), 5, "Failed", "Fehler: <b>VSS</b> & Snapshot #42 fehlgeschlagen"); last = "Failed"
-        if sc == "crit" and n == "Exchange":  # Fehler, danach erfolgreich wiederholt
+        if sc == "crit" and n == "Exchange":  # failed, then retried successfully
             run(jid, n, "BackupJob", start - timedelta(hours=2), 5, "Failed", "Netzwerkfehler")
         if sc == "crit" and n == "VM Entwicklung":
             run(jid, n, "BackupJob", NOW - timedelta(minutes=40), 5, "Warning", "Wenig Speicherplatz auf Datastore"); last = "Warning"
@@ -44,10 +44,10 @@ def world(sc):
         jobs.append(dict(id=jid, name=n, type="VSphereBackup", description="", status=status, lastResult=last, workload="Vm", objectsCount=2, lastRun=iso(start),
                          nextRun=iso(start + timedelta(days=1)), repositoryId=U("sobr") if i % 3 == 0 else U("repo1"), repositoryName="Repo", progressPercent=42, highPriority=False))
     if names:
-        # Sehr langer Lauf: vor dem 24-h-Fenster gestartet, im Fenster beendet
+        # Very long run: started before the 24 h window, ended within it
         run(U("agent"), "Agent Policy Notebooks", "AgentBackup", NOW - timedelta(hours=30), 28 * 60, "Success", size=5 * GB)
         run(U("restore"), "Restore Test", "RestoreVm", NOW - timedelta(hours=3), 5, "Failed", "zählt nicht als Job")
-        # läuft noch, Endzeit als "leer"-Wert
+        # still running, end time is an "empty" value
         sess.append(dict(id=U("run"), name="Backup Copy Offsite", jobId=U("Backup Copy Offsite"), sessionType="BackupJob", creationTime=iso(NOW - timedelta(minutes=5)),
                          endTime="1900-01-01T00:00:00+01:00", state="Working", result=dict(result="None"), usn=1))
     run(U("cfg"), "Backup Configuration Job", "ConfigurationBackup", NOW - timedelta(hours=10 if sc != "crit" else 200), 2, "Success")
@@ -136,14 +136,14 @@ class H(http.server.BaseHTTPRequestHandler):
             if sc == "viewer": return self.err(403, "Access denied")
             d = w["malware"]
         else: return self.err(404, "Not found")
-        skip, limit = int(q.get("skip", 0)), min(int(q.get("limit", 200)), 100)   # Server begrenzt strenger als angefragt
+        skip, limit = int(q.get("skip", 0)), min(int(q.get("limit", 200)), 100)   # the server caps the page size below the requested limit
         page = d[skip:skip + limit]
         self.out(200, dict(data=page, pagination=dict(total=len(d), count=len(page), skip=skip, limit=limit)))
 
 
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
-    def handle_error(self, *a): pass   # abgewiesene TLS-Verbindungen sind Teil der Tests
+    def handle_error(self, *a): pass   # rejected TLS connections are part of the tests
 
 
 def start(tmp, port=0, versions=("1.3-rev1", "1.3-rev0", "1.2-rev1", "1.2-rev0", "1.1-rev2", "1.1-rev1", "1.1-rev0")):
@@ -161,5 +161,5 @@ def start(tmp, port=0, versions=("1.3-rev1", "1.3-rev0", "1.2-rev1", "1.2-rev0",
 if __name__ == "__main__":
     import tempfile
     s = start(tempfile.mkdtemp(), int(sys.argv[1]) if len(sys.argv) > 1 else 9419)
-    print("Mock läuft auf https://127.0.0.1:%d (Benutzer = Szenario, Kennwort siehe Quelltext)" % s.server_address[1], flush=True)
+    print("Mock running at https://127.0.0.1:%d (user = scenario, password see source)" % s.server_address[1], flush=True)
     threading.Event().wait()

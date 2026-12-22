@@ -11,11 +11,11 @@ namespace VeeamRestMonitor
     public class JobInfo
     {
         public string Id, Name, Type, Status, Repository, RepositoryId, Message;
-        public bool Known;          // in jobs/states enthalten
+        public bool Known;          // listed in jobs/states
         public bool Disabled, Running;
-        public Result LastResult;   // aktuell gültiges Ergebnis
+        public Result LastResult;   // result that currently applies
         public DateTimeOffset? LastRun, NextRun;
-        public int Runs, Failed, Warned, Succeeded;   // im Intervall
+        public int Runs, Failed, Warned, Succeeded;   // in the interval
         public double Transferred;
         public int? Progress;
     }
@@ -36,7 +36,7 @@ namespace VeeamRestMonitor
         public bool OutOfDate, InUse;
         public double? FreePercent
         {
-            // Objektspeicher meldet meist keine Kapazität; dort gibt es keinen sinnvollen Prozentwert.
+            // Object storage usually reports no capacity, so there is no meaningful percentage.
             get { return CapacityGB > 0 && FreeGB >= 0 ? (double?)Math.Min(100, FreeGB.Value / CapacityGB.Value * 100) : null; }
         }
     }
@@ -51,8 +51,8 @@ namespace VeeamRestMonitor
         public List<JobInfo> Jobs = new List<JobInfo>();
         public List<SessionInfo> Sessions = new List<SessionInfo>();
         public List<RepoInfo> Repos = new List<RepoInfo>();
-        public List<ProxyInfo> Proxies;                 // null = nicht verfügbar
-        public double? Transferred, Read, Processed;    // null = nicht verfügbar
+        public List<ProxyInfo> Proxies;                 // null = not available
+        public double? Transferred, Read, Processed;    // null = not available
         public int? MalwareInfected, MalwareSuspicious;
         public bool ConfigBackupChecked;
         public DateTimeOffset? ConfigBackup;
@@ -62,7 +62,7 @@ namespace VeeamRestMonitor
         public DateTime? CertExpires;
         public DateTimeOffset? LastSuccess;
         public int Requests; public double Seconds;
-        public List<string> Notes = new List<string>();     // fehlende Funktionen, kein Alarm
+        public List<string> Notes = new List<string>();     // missing features, no alarm
         public Level Status = Level.Ok;
         public List<KeyValuePair<Level, string>> Findings = new List<KeyValuePair<Level, string>>();
 
@@ -84,8 +84,8 @@ namespace VeeamRestMonitor
 
     public static class Collector
     {
-        // Sitzungstypen, die Sicherungs-/Replikationsläufe sind. Alle anderen (Wiederherstellung, Rescan, Wartung …) zählen nur,
-        // wenn sie zu einem Job aus jobs/states gehören.
+        // Session types that are backup/replication runs. All others (restore, rescan, maintenance ...) only count
+        // if they belong to a job from jobs/states.
         static readonly HashSet<string> JobSessionTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
             "Job", "BackupJob", "ReplicaJob", "BackupCopyJob", "UnstructuredDataBackupCopy", "FileServerSave", "AgentBackup", "AgentPolicy",
             "SureBackup", "SureBackupContentScan", "SqlLogBackup", "OracleLogBackup", "PostgreSqlLogBackup" };
@@ -98,7 +98,7 @@ namespace VeeamRestMonitor
             {
                 c.Login();
                 var x = new Snapshot { Server = s.Server, ApiVersion = c.ApiVersion, Window = s.Window };
-                // Zeitfenster anhand der Uhr des Backup-Servers bestimmen: unabhängig von Uhrabweichungen.
+                // Base the time window on the backup server's clock, so clock differences do not matter.
                 x.Now = c.ServerNow ?? DateTimeOffset.UtcNow;
                 x.Since = x.Now - x.Window;
                 bool jobs = s.View != "repos", repos = s.View != "jobs", all = s.View == "all";
@@ -129,7 +129,7 @@ namespace VeeamRestMonitor
                 }
                 x.CertExpires = c.CertExpires;
                 Evaluate(x, s);
-                x.Requests = c.Requests + 1; // inkl. Abmeldung
+                x.Requests = c.Requests + 1; // including logout
                 x.Seconds = watch.Elapsed.TotalSeconds;
                 return x;
             }
@@ -144,7 +144,7 @@ namespace VeeamRestMonitor
             return l;
         }
 
-        /// <summary>Zusatzdaten: fehlt der Endpunkt oder das Recht, ist das nur ein Hinweis. Jeder andere Fehler wird als Warnung gemeldet.</summary>
+        /// <summary>Additional data: a missing endpoint or permission is only a note. Any other error is reported as a warning.</summary>
         static void Optional(Snapshot x, string de, string en, Action read)
         {
             try { read(); }
@@ -199,7 +199,7 @@ namespace VeeamRestMonitor
             foreach (var j in x.Jobs) if (j.Id != null) byId[j.Id] = j;
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            // Gezählt werden Läufe, die im Intervall BEENDET wurden – so geht auch ein sehr langer Lauf nicht verloren.
+            // Count runs that ENDED within the interval, so even a very long run is not lost.
             foreach (object o in GetAll(c, x, "/api/v1/sessions?endedAfterFilter=" + Iso(x.Since) + "&orderColumn=EndTime&orderAsc=true"))
             {
                 DateTimeOffset? end = J.Date(o, "endTime"), start = J.Date(o, "creationTime");
@@ -217,7 +217,7 @@ namespace VeeamRestMonitor
                 JobInfo j;
                 if (!byId.TryGetValue(n.JobId, out j))
                 {
-                    // Jobtyp, den jobs/states dieser Version nicht liefert (oder inzwischen gelöschter Job)
+                    // Job type that jobs/states does not return in this version (or a job deleted in the meantime)
                     j = new JobInfo { Id = n.JobId, Name = n.Name, Type = n.Type, Status = "–" };
                     if (n.JobId.Length > 0 && n.JobId != Guid.Empty.ToString()) byId[n.JobId] = j;
                     x.Jobs.Add(j);
@@ -235,7 +235,7 @@ namespace VeeamRestMonitor
                 JobInfo j;
                 if (!byId.TryGetValue(g.Key, out j)) continue;
                 SessionInfo last = g.Last();
-                // Während ein Job erneut läuft, meldet Veeam "None"; dann gilt weiter das Ergebnis des letzten beendeten Laufs.
+                // While a job is running again, Veeam reports "None"; the result of the last finished run still applies then.
                 if (!j.Known || j.LastResult == Result.None) j.LastResult = last.Result;
                 if (!j.Known) j.LastRun = last.Created;
                 if (last.Result != Result.Success) j.Message = last.Message;
@@ -254,7 +254,7 @@ namespace VeeamRestMonitor
             var sessions = x.Sessions.ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
             var jobs = x.Jobs.Where(j => !string.IsNullOrEmpty(j.Id)).GroupBy(j => j.Id, StringComparer.OrdinalIgnoreCase)
                              .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-            // Zeitangaben der Task-Sitzungen enthalten keine Zeitzone. Deshalb grob filtern und exakt über die Sitzungs-ID zuordnen.
+            // Task session timestamps carry no time zone. So filter roughly and match exactly by session ID.
             DateTimeOffset from = x.Sessions.Min(n => n.Created).AddMinutes(-1);
             List<object> tasks;
             try { tasks = GetAll(c, x, "/api/v1/taskSessions?createdAfterFilter=" + Iso(from) + "&orderColumn=CreationTime&orderAsc=true"); }
@@ -306,7 +306,7 @@ namespace VeeamRestMonitor
                 r.InUse = r.UsedGB > 0 || targets.Contains(r.Id) || (r.ScaleOutId != null && targets.Contains(r.ScaleOutId));
                 if (!Fmt.MatchAny(ex, r.Name)) list.Add(r);
             }
-            // Ein Scale-out-Repository fasst seine Extents zusammen – nicht doppelt zählen.
+            // A scale-out repository aggregates its extents - do not count them twice.
             var parents = new HashSet<string>(list.Where(r => r.ScaleOutId != null).Select(r => r.ScaleOutId), StringComparer.OrdinalIgnoreCase);
             x.Repos = list.Where(r => !parents.Contains(r.Id)).OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
@@ -335,7 +335,7 @@ namespace VeeamRestMonitor
 
         static void ReadConfigBackup(VeeamClient c, Snapshot x)
         {
-            // Über die Sitzungsliste statt /configBackup, weil letzteres Administratorrechte verlangt.
+            // Use the session list instead of /configBackup, because the latter requires administrator rights.
             object o = c.Get("/api/v1/sessions?typeFilter=ConfigurationBackup&resultFilter=Success&orderColumn=EndTime&orderAsc=false&skip=0&limit=1");
             object n = J.Arr(o, "data").FirstOrDefault();
             x.ConfigBackup = J.Date(n, "endTime") ?? J.Date(n, "creationTime");
@@ -374,7 +374,7 @@ namespace VeeamRestMonitor
                 if (!s.IgnoreJobWarnings)
                     Group(x, Level.Warning, x.Jobs.Where(j => !j.Disabled && j.LastResult == Result.Warning && j.Failed == 0).Select(j => j.Name), "Job(s) mit Warnung", "job(s) with warnings");
 
-                // "Keine Fehler" darf nicht "alles gut" heißen, wenn überhaupt nichts mehr läuft.
+                // "No failures" must not mean "all good" when nothing is running at all any more.
                 if (x.Jobs.Any(j => !j.Disabled))
                 {
                     double? age = x.LastSuccessHours;

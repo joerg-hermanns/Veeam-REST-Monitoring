@@ -15,14 +15,14 @@ namespace VeeamRestMonitor
     {
         public int Status;
         public ApiException(int status, string message) : base(message) { Status = status; }
-        /// <summary>Endpunkt gibt es in dieser Veeam-Version nicht oder die Rolle darf ihn nicht lesen.</summary>
+        /// <summary>The endpoint does not exist in this Veeam version, or the role may not read it.</summary>
         public bool NotAvailable { get { return Status == 403 || Status == 404 || Status == 405 || Status == 501; } }
     }
 
-    /// <summary>Schlanker, rein lesender Client für die Veeam Backup &amp; Replication REST API.</summary>
+    /// <summary>Lightweight, read-only client for the Veeam Backup &amp; Replication REST API.</summary>
     public class VeeamClient : IDisposable
     {
-        // Neueste zuerst. Neuere Veeam-Versionen akzeptieren ältere Revisionen weiterhin.
+        // Newest first. Newer Veeam versions continue to accept older revisions.
         public static readonly string[] KnownVersions = { "1.3-rev1", "1.3-rev0", "1.2-rev1", "1.2-rev0", "1.1-rev2", "1.1-rev1", "1.1-rev0" };
         const int PageSize = 500, MaxPages = 40;
 
@@ -57,7 +57,7 @@ namespace VeeamRestMonitor
             CertExpires = new X509Certificate2(cert).NotAfter;
             CertTrustedByWindows = errors == SslPolicyErrors.None;
             if (_s.Insecure) return true;
-            // Ein hinterlegter Fingerabdruck ist verbindlich, auch wenn Windows dem Zertifikat vertrauen würde.
+            // A pinned fingerprint is binding, even if Windows would trust the certificate.
             if (_s.Thumbprint != null) return string.Equals(_s.Thumbprint, CertSha256, StringComparison.OrdinalIgnoreCase);
             return CertTrustedByWindows;
         }
@@ -72,7 +72,7 @@ namespace VeeamRestMonitor
             r.Accept = "application/json";
             r.UserAgent = "VeeamRestMonitor";
             r.Headers["x-api-version"] = ApiVersion;
-            r.Proxy = null;                 // Backup-Server ist intern; spart die Proxy-Suche
+            r.Proxy = null;                 // the backup server is internal; saves the proxy lookup
             r.AllowAutoRedirect = false;
             r.KeepAlive = true;
             r.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
@@ -126,7 +126,7 @@ namespace VeeamRestMonitor
                 {
                     using (var sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) msg = J.Str(_json.DeserializeObject(sr.ReadToEnd()), "message");
                 }
-                catch (Exception) { /* Fehlertext ist optional */ }
+                catch (Exception) { /* the error text is optional */ }
                 return new ApiException(code, "HTTP " + code + " " + p + (string.IsNullOrEmpty(msg) ? "" : ": " + msg));
             }
             switch (ex.Status)
@@ -152,8 +152,8 @@ namespace VeeamRestMonitor
         }
 
         /// <summary>
-        /// Ermittelt die höchste gemeinsame API-Revision über den anonymen Endpunkt /serverTime – bewusst ohne Zugangsdaten,
-        /// damit eine unpassende Version nie als fehlgeschlagene Anmeldung zählt.
+        /// Determines the highest common API revision through the anonymous endpoint /serverTime - deliberately without credentials,
+        /// so an unsupported version never counts as a failed login.
         /// </summary>
         public void NegotiateVersion()
         {
@@ -165,7 +165,7 @@ namespace VeeamRestMonitor
                 try { Send("GET", "/api/v1/serverTime", null, null); return; }
                 catch (ApiException ex)
                 {
-                    if (ex.Status == 401 || ex.Status == 403) return; // Version akzeptiert, Endpunkt aber geschützt
+                    if (ex.Status == 401 || ex.Status == 403) return; // version accepted, but the endpoint is protected
                     if (ex.Status >= 500 && ex.Status != 501) { ApiVersion = null; throw; }
                     last = ex;
                 }
@@ -202,7 +202,7 @@ namespace VeeamRestMonitor
 
         public object Get(string path) { return Send("GET", path, null, null); }
 
-        /// <summary>Alle Seiten einer Liste lesen. truncated wird gesetzt, wenn die Sicherheitsgrenze erreicht ist.</summary>
+        /// <summary>Reads all pages of a list. truncated is set when the safety limit is reached.</summary>
         public List<object> GetAll(string path, out bool truncated)
         {
             var list = new List<object>();
@@ -223,7 +223,7 @@ namespace VeeamRestMonitor
         public void Dispose()
         {
             if (_token == null) return;
-            // Sitzung sauber beenden, damit sich auf dem Backup-Server keine Tokens ansammeln.
+            // End the session cleanly so that tokens do not pile up on the backup server.
             try { Send("POST", "/api/oauth2/logout", "", null); } catch (MonitorException) { }
             _token = null;
         }

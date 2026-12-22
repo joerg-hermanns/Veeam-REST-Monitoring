@@ -49,7 +49,7 @@ namespace VeeamRestMonitor
             Console.WriteLine();
 
             string profile = s.Profile ?? "default";
-            if (interactive) // sonst wurde alles per Parameter übergeben: Rückfragen auf das Nötige beschränken
+            if (interactive) // otherwise everything was passed as parameters: only ask what is necessary
             {
                 s.Set("server", Ask(L.T("Veeam-Server (Name oder IP, ggf. :Port)", "Veeam server (name or IP, optionally :port)"), s.Server) ?? "");
                 if (s.ClientId == null)
@@ -101,7 +101,7 @@ namespace VeeamRestMonitor
                 try { c.NegotiateVersion(); return c.ApiVersion; }
                 catch (MonitorException)
                 {
-                    // Nur bei nicht vertrautem Zertifikat nachfragen; alle anderen Fehler durchreichen.
+                    // Only ask if the certificate is not trusted; pass on all other errors.
                     if (c.CertSha256 == null || c.CertTrustedByWindows || explicitTrust && s.Thumbprint == null || s.Thumbprint == c.CertSha256) throw;
                     Console.WriteLine();
                     Console.WriteLine(L.T("Der Server verwendet ein Zertifikat, dem Windows nicht vertraut (bei Veeam der Normalfall: selbstsigniert).",

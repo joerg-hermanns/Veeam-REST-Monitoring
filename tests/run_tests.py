@@ -1,4 +1,4 @@
-"""End-to-End-Tests gegen den Mock-Server. Aufruf: python tests/run_tests.py [Pfad zur EXE]"""
+"""End-to-end tests against the mock server. Usage: python tests/run_tests.py [path to EXE]"""
 import hashlib, os, re, ssl, subprocess, sys, tempfile, time, unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -35,16 +35,16 @@ class T(unittest.TestCase):
         c, t, e = self.prtg("ok", "--admin-checks")
         self.assertIsNone(e); self.assertEqual(c["Status"], 0, t); self.assertTrue(t.startswith("OK"))
         self.assertEqual((c["Jobs laufend"], c["Jobs aktiviert"], c["Jobs deaktiviert"]), (1, 7, 1))
-        # 8 Jobs mit je einem Lauf im Fenster (10+20+..+80 GB, davon Hälfte*2 Tasks) + langer Agent-Lauf 5 GB
+        # 8 jobs with one run each in the window (10+20+..+80 GB, two tasks with half each) + long agent run with 5 GB
         self.assertEqual(c["Läufe erfolgreich (Intervall)"], 9)
         self.assertEqual(c["Daten übertragen (Intervall)"], 365 * GB)
         self.assertEqual(c["Daten gelesen (Intervall)"], 730 * GB)
-        self.assertEqual(c["Jobs fehlerhaft (Intervall)"], 0)          # fehlgeschlagener Restore zählt nicht
-        self.assertEqual(c["Repositories in Verwendung"], 5)           # ohne ungenutztes Default- und SOBR-Sammelobjekt
+        self.assertEqual(c["Jobs fehlerhaft (Intervall)"], 0)          # a failed restore does not count
+        self.assertEqual(c["Repositories in Verwendung"], 5)           # without the unused default repository and the SOBR aggregate
         self.assertAlmostEqual(c["Niedrigster freier Speicher"], 3000 / 8192 * 100, 1)
         self.assertNotIn("Frei % Wasabi Offsite", c); self.assertIn("Frei % NAS Außenstelle", c)
         self.assertEqual(c["Lizenz Resttage"], 200)
-        self.assertNotIn("ok", self.s.tokens.values())               # sauber abgemeldet
+        self.assertNotIn("ok", self.s.tokens.values())               # logged out cleanly
 
     def test_interval(self):
         c, _, _ = self.prtg("ok", "--interval", "7d")
@@ -87,7 +87,7 @@ class T(unittest.TestCase):
         n = len(self.s.log)
         rc, out, _ = run("prtg", "--server", self.host, "--user", "ok", "--password", "falsch", "--thumbprint", self.thumb, "--lang", "de")
         self.assertIn("abgelehnt", ET.fromstring(out).findtext("text")); self.assertNotIn(b"falsch", out)
-        self.assertEqual(sum("token" in l for l in self.s.log[n:]), 1)  # nur ein Anmeldeversuch (Kontosperrung!)
+        self.assertEqual(sum("token" in l for l in self.s.log[n:]), 1)  # only one login attempt (account lockout!)
         for a in ([], ["prtg", "--quatsch", "1"], ["prtg", "--interval", "abc", "--server", "x"], ["prtg", "--profile", "fehlt"]):
             rc, out, _ = run(*a, stdin=b""); self.assertEqual((rc, ET.fromstring(out).findtext("error")), (0, "1"))
 
@@ -95,7 +95,7 @@ class T(unittest.TestCase):
         for extra in ([], ["--thumbprint", "0" * 64]):
             n = len(self.s.log)
             rc, out, _ = run("prtg", "--server", self.host, "--user", "ok", "--password", PW, *extra)
-            self.assertIn(self.thumb.upper(), ET.fromstring(out).findtext("text")); self.assertEqual(len(self.s.log), n)  # nichts gesendet
+            self.assertIn(self.thumb.upper(), ET.fromstring(out).findtext("text")); self.assertEqual(len(self.s.log), n)  # nothing sent
 
     def test_app_login(self):
         rc, out, _ = run("prtg", "--server", self.host, "--client-id", "urn:veeam:app-1", "--client-secret", "s:e/c=ret", "--thumbprint", self.thumb)
@@ -133,8 +133,8 @@ class T(unittest.TestCase):
         base = ["--server", self.host, "--user", "ok", "--password", PW, "--thumbprint", self.thumb]
         names = lambda *a: [r.findtext("channel") for r in ET.fromstring(run("prtg", *a)[1]).findall("result")]
         self.assertEqual(run("setup", "--profile", "de", *base, "--lang", "de")[0], 0); self.assertIn("Jobs laufend", names("--profile", "de"))
-        self.assertIn("Jobs running", names("--profile", "de", "--lang", "en"))                      # Schalter schlägt Profil
-        # Assistent: Sprachfrage zuerst, Eingabe "de"; Kennwort kommt bei umgeleiteter Eingabe in der Konsolen-Codepage
+        self.assertIn("Jobs running", names("--profile", "de", "--lang", "en"))                      # the switch beats the profile
+        # Wizard: language question first, input "de"; with redirected input the password arrives in the console code page
         rc, out, err = run("setup", "--profile", "ask", "--password", PW, "--thumbprint", self.thumb, stdin=b"de\r\n")
         self.assertIn(b"Einrichtung", out); self.assertEqual(rc, 1)
         rc, out, err = run("setup", "--profile", "ask", stdin=b"\r\n"); self.assertIn(b"Setup", out)
@@ -144,7 +144,7 @@ class T(unittest.TestCase):
         rc, out, err = run(*a); self.assertEqual(rc, 0, err)
         h = Path(TMP, "d.html").read_text("utf-8")
         self.assertIn("&lt;b&gt;VSS&lt;/b&gt;", h); self.assertNotIn("<b>VSS", h); self.assertNotIn("http://", h); self.assertIn("vbr01.demo.local", h)
-        a[4] = "broken"; self.assertEqual(run(*a)[0], 1); self.assertIn("Keine Daten", Path(TMP, "d.html").read_text("utf-8"))   # keine veraltete grüne Seite
+        a[4] = "broken"; self.assertEqual(run(*a)[0], 1); self.assertIn("Keine Daten", Path(TMP, "d.html").read_text("utf-8"))   # no outdated green page
         rc, out, _ = run("prtg", *a[1:4], "ok", *a[5:-2], "--html", str(Path(TMP, "e.html"))); self.assertTrue(Path(TMP, "e.html").exists())
 
 
