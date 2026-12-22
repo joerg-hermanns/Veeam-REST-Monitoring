@@ -10,7 +10,7 @@ You need Windows 10/11 or Windows Server 2016 and newer with .NET Framework 4.7.
 ## 2.1 Provide the files
 
 1. Copy `VeeamRestMonitor.exe` and `VeeamRestMonitor.exe.config` to a folder.
-   The files come from the package under *Releases*, if there is one, or from the `dist` folder after [building it yourself](../README.md#build-it-yourself).
+   You find them in `VeeamRestMonitor.zip` of the [latest release](https://github.com/joerg-hermanns/Veeam-REST-Monitoring/releases/latest) (extract it first), or in the `dist` folder after [building it yourself](../README.md#build-it-yourself).
    - For PRTG, directly to: `C:\Program Files (x86)\PRTG Network Monitor\Custom Sensors\EXEXML`
    - For the dashboard only: anywhere, e.g. `C:\Tools\VeeamRestMonitor`
 2. Windows may block files downloaded from the internet. Right-click the EXE → **Properties** → tick **Unblock** at the bottom → **OK**.

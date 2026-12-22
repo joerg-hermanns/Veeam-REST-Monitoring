@@ -15,6 +15,8 @@ Monitors **Veeam Backup & Replication 12 and 13** through the REST API – as a 
 
 The evaluation interval is freely selectable (`90m`, `24h`, `7d` …), and so are all thresholds.
 
+**[Download the latest version](https://github.com/joerg-hermanns/Veeam-REST-Monitoring/releases/latest)**
+
 ## Three steps
 
 1. [Set up a read-only account in Veeam](docs/1-set-up-veeam.md)

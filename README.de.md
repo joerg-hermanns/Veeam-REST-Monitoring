@@ -15,6 +15,8 @@
 
 Das Auswertungsintervall ist frei wählbar (`90m`, `24h`, `7d` …), ebenso alle Schwellwerte.
 
+**[Neueste Version herunterladen](https://github.com/joerg-hermanns/Veeam-REST-Monitoring/releases/latest)**
+
 ## In drei Schritten
 
 1. [Lesekonto in Veeam einrichten](docs/de/1-veeam-einrichten.md)
