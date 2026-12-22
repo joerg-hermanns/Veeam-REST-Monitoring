@@ -79,9 +79,10 @@ namespace VeeamRestMonitor
                 c.Count_(L.T("Repositories offline", "Repositories offline"), used.Count(r => r.Online == false));
                 if (sized.Count > 0)
                 {
+                    List<RepoInfo> volumes = x.UsedVolumes;
                     c.Add(L.T("Niedrigster freier Speicher", "Lowest free space"), sized.Min(r => r.FreePercent.Value), "Percent", "");
-                    c.Add(L.T("Freier Speicher gesamt", "Total free space"), sized.Sum(r => r.FreeGB.Value) * GB, "BytesDisk", "");
-                    c.Add(L.T("Gesamtkapazität", "Total capacity"), sized.Sum(r => r.CapacityGB.Value) * GB, "BytesDisk", "");
+                    c.Add(L.T("Freier Speicher gesamt", "Total free space"), volumes.Sum(r => r.FreeGB.Value) * GB, "BytesDisk", "");
+                    c.Add(L.T("Gesamtkapazität", "Total capacity"), volumes.Sum(r => r.CapacityGB.Value) * GB, "BytesDisk", "");
                 }
                 if (x.Proxies != null) c.Count_(L.T("Proxys offline", "Proxies offline"), x.Proxies.Count(p => !p.Disabled && !p.Online));
                 if (x.MalwareInfected.HasValue) c.Count_(L.T("Malware-Ereignisse (Intervall)", "Malware events (interval)"), x.MalwareInfected.Value + x.MalwareSuspicious.Value);

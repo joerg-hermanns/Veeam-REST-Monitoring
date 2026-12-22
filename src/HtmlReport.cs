@@ -241,7 +241,9 @@ namespace VeeamRestMonitor
             {
                 Level l = RepoLevel(r, s);
                 string sub = string.Join(" · ", new[] { r.Type, r.Host, r.Path, r.ScaleOut != null ? "Scale-out: " + r.ScaleOut : null }.Where(v => !string.IsNullOrEmpty(v)));
-                b.Append("<tr").Append(r.InUse ? "" : " class=\"dim\"").Append("><td><strong>").Append(E(r.Name)).Append("</strong><small>").Append(E(sub)).Append("</small></td><td>");
+                b.Append("<tr").Append(r.InUse ? "" : " class=\"dim\"").Append("><td><strong>").Append(E(r.Name)).Append("</strong><small>").Append(E(sub)).Append("</small>");
+                if (r.SharesVolumeWith.Count > 0) b.Append("<small>").Append(E(L.T("Gleiches Laufwerk wie: ", "Same volume as: ") + string.Join(", ", r.SharesVolumeWith))).Append("</small>");
+                b.Append("</td><td>");
                 if (!r.InUse) b.Append("<span class=\"muted\">").Append(L.T("ungenutzt", "unused")).Append(r.Online == false ? ", offline" : "").Append("</span>");
                 else b.Append(Badge(l, r.Online == false ? "Offline" : l == Level.Ok ? "Online" : L.T("Speicher knapp", "Low space")));
                 if (r.OutOfDate) b.Append("<small>").Append(L.T("Komponenten veraltet", "Components out of date")).Append("</small>");

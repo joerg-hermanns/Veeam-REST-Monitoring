@@ -8,6 +8,9 @@
 - **Job runs:** backup, backup copy, replication, agent, file backup, SureBackup and database log backup, plus everything that belongs to a listed job. Restores do not count.
 - **Repository "in use":** contains backups or is the target of a job. Unused repositories appear in the dashboard but do not trigger an alarm.
 - **Scale-out repositories** are evaluated through their extents, so nothing is counted twice.
+- **Several repositories on the same volume** count only once in *Total free space* and *Total capacity*. The channels per repository keep showing the full values of the volume, and the dashboard notes "Same volume as: …".
+  The REST API provides no volume ID, so the program derives it: same server and drive letter (Windows), same server and first two folders such as `/mnt/backup` (Linux), or same file server and share – plus the same capacity and similar free space (at most 10 % of the capacity apart).
+  Not recognized: Linux repositories on one volume whose first two folders differ, e.g. `/backup/a` and `/backup/b`, and a server entered in Veeam under two different names. Conversely, separate disks of the same size mounted as folders below one drive letter can be mistaken for one volume if they are filled similarly.
 - **Object storage** often reports no capacity; there is no percentage in that case.
 
 ## Channels and their source

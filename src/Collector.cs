@@ -34,6 +34,40 @@ namespace VeeamRestMonitor
         public double? CapacityGB, FreeGB, UsedGB;
         public bool? Online;
         public bool OutOfDate, InUse;
+        public List<string> SharesVolumeWith = new List<string>();   // names of other repositories on the same volume
+
+        /// <summary>
+        /// Where the repository is located: server + drive letter, server + first two folders (Linux) or file server + share.
+        /// The API has no volume ID, so this is derived from the path. null = cannot be determined.
+        /// </summary>
+        string Location
+        {
+            get
+            {
+                string p = (Path ?? "").Trim().Replace('\\', '/');
+                int scheme = p.IndexOf("://", StringComparison.Ordinal);
+                if (scheme > 0) p = p.Substring(scheme + 1);
+                string[] parts = p.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length == 0) return null;
+                string two = string.Join("/", parts.Take(2));
+                if (p.StartsWith("//", StringComparison.Ordinal)) return parts.Length < 2 ? null : "//" + two;   // the gateway server does not matter for a share
+                if (string.IsNullOrEmpty(Host)) return null;
+                if (parts[0].Length == 2 && parts[0][1] == ':') return Host + "|" + parts[0];
+                return p[0] == '/' ? Host + "|/" + two : null;
+            }
+        }
+
+        /// <summary>
+        /// Same location and same capacity. Clearly different free space means separate disks mounted below one drive letter;
+        /// small differences are normal, because Veeam does not refresh all repositories at the same moment.
+        /// </summary>
+        public bool SameVolume(RepoInfo o)
+        {
+            if (!FreePercent.HasValue || !o.FreePercent.HasValue || Location == null) return false;
+            return string.Equals(Location, o.Location, StringComparison.OrdinalIgnoreCase)
+                && Math.Abs(CapacityGB.Value - o.CapacityGB.Value) <= CapacityGB.Value * 0.001
+                && Math.Abs(FreeGB.Value - o.FreeGB.Value) <= CapacityGB.Value * 0.1;
+        }
         /// <summary>"1.17 TB of 40 TB"; null if the repository reports no capacity.</summary>
         public string FreeOfTotal
         {
@@ -83,6 +117,18 @@ namespace VeeamRestMonitor
         public int JobsWarnedInWindow { get { return Jobs.Count(j => j.Warned > 0); } }
         public int JobsFailedNow { get { return Jobs.Count(j => !j.Disabled && j.LastResult == Result.Failed); } }
         public double? LastSuccessHours { get { return LastSuccess.HasValue ? (double?)Math.Max(0, (Now - LastSuccess.Value).TotalHours) : null; } }
+        /// <summary>One entry per physical volume of the used repositories, so that shared volumes count only once in totals.</summary>
+        public List<RepoInfo> UsedVolumes
+        {
+            get
+            {
+                var volumes = new List<RepoInfo>();
+                // Lowest free space first: if the values differ slightly, the more cautious one counts.
+                foreach (var r in UsedRepos.Where(r => r.FreePercent.HasValue).OrderBy(r => r.FreeGB.Value))
+                    if (!volumes.Any(v => v.SameVolume(r))) volumes.Add(r);
+                return volumes;
+            }
+        }
         public RepoInfo TightestRepo { get { return UsedRepos.Where(r => r.FreePercent.HasValue).OrderBy(r => r.FreePercent.Value).FirstOrDefault(); } }
         public double? LicenseDays { get { return LicenseExpires.HasValue ? (double?)(LicenseExpires.Value - Now).TotalDays : null; } }
 
@@ -320,6 +366,7 @@ namespace VeeamRestMonitor
             // A scale-out repository aggregates its extents - do not count them twice.
             var parents = new HashSet<string>(list.Where(r => r.ScaleOutId != null).Select(r => r.ScaleOutId), StringComparer.OrdinalIgnoreCase);
             x.Repos = list.Where(r => !parents.Contains(r.Id)).OrderBy(r => r.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            foreach (var r in x.Repos) r.SharesVolumeWith = x.Repos.Where(o => o != r && o.SameVolume(r)).Select(o => o.Name).ToList();
         }
 
         static void ReadProxies(VeeamClient c, Snapshot x)

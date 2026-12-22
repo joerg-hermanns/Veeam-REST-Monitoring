@@ -8,6 +8,9 @@
 - **Jobläufe:** Backup, Backup-Kopie, Replikation, Agent, Dateisicherung, SureBackup und Datenbank-Protokollsicherung sowie alles, was zu einem gelisteten Job gehört. Wiederherstellungen zählen nicht.
 - **Repository „in Verwendung“:** enthält Backups oder ist Ziel eines Jobs. Ungenutzte Repositories erscheinen im Dashboard, lösen aber keinen Alarm aus.
 - **Scale-out-Repositories** werden über ihre Extents ausgewertet, damit nichts doppelt zählt.
+- **Mehrere Repositories auf demselben Laufwerk** zählen bei *Freier Speicher gesamt* und *Gesamtkapazität* nur einmal. Die Kanäle je Repository zeigen weiterhin die vollen Werte des Laufwerks, und im Dashboard steht „Gleiches Laufwerk wie: …“.
+  Die REST API liefert keine Laufwerks-ID, deshalb leitet das Programm sie ab: gleicher Server und Laufwerksbuchstabe (Windows), gleicher Server und gleiche erste zwei Ordner wie `/mnt/backup` (Linux) oder gleicher Dateiserver und Freigabe – dazu gleiche Kapazität und ähnlicher freier Speicher (höchstens 10 % der Kapazität Unterschied).
+  Nicht erkannt werden Linux-Repositories auf einem Laufwerk, deren erste zwei Ordner sich unterscheiden, z. B. `/backup/a` und `/backup/b`, sowie ein Server, der in Veeam unter zwei verschiedenen Namen eingetragen ist. Umgekehrt können getrennte, gleich große Platten, die als Ordner unter einem Laufwerksbuchstaben eingebunden sind, bei ähnlicher Belegung als ein Laufwerk gelten.
 - **Objektspeicher** meldet oft keine Kapazität; dann gibt es keinen Prozentwert.
 
 ## Kanäle und Herkunft

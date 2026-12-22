@@ -1,4 +1,4 @@
-"""Simulated Veeam REST server (for tests/demos only). The user name selects the scenario: ok, crit, viewer, busy, empty, broken, slow, manyrepos."""
+"""Simulated Veeam REST server (for tests/demos only). The user name selects the scenario: ok, crit, viewer, busy, empty, broken, slow, manyrepos, shared."""
 import http.server, json, random, ssl, subprocess, sys, threading, time, urllib.parse, uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -52,16 +52,24 @@ def world(sc):
                          endTime="1900-01-01T00:00:00+01:00", state="Working", result=dict(result="None"), usn=1))
     run(U("cfg"), "Backup Configuration Job", "ConfigurationBackup", NOW - timedelta(hours=10 if sc != "crit" else 200), 2, "Success")
 
-    def repo(i, n, typ, cap, free, used, online=True, sobr=False, old=False):
-        r = dict(id=U(i), name=n, type=typ, description="", hostName="bkp-host01", path="E:\\Backup", capacityGB=cap, freeGB=free, usedSpaceGB=used, isOnline=online, isOutOfDate=old)
+    def repo(i, n, typ, cap, free, used, online=True, sobr=False, old=False, host="bkp-host01", path="E:\\Backup"):
+        r = dict(id=U(i), name=n, type=typ, description="", hostName=host, path=path, capacityGB=cap, freeGB=free, usedSpaceGB=used, isOnline=online, isOutOfDate=old)
         if sobr: r["scaleOutRepositoryDetails"] = dict(membership="SOBR Hauptstandort", scaleOutRepositoryId=U("sobr"), extentType="Performance")
         return r
     crit = sc == "crit"
-    repos = [repo("repo1", "Hauptrepository", "WinLocal", 20480.0, 2.9 * 1024 if crit else 7680.5, 12000.0), repo("e1", "Extent A", "LinuxHardened", 40960, 1200 if crit else 21000, 25000, sobr=True, old=True),
-             repo("e2", "Extent B", "LinuxHardened", 40960, 19000, 22000, sobr=True), repo("sobr", "SOBR Hauptstandort", "ExtendableRepository", 81920, 40000, 47000),
-             repo("s3", "Wasabi Offsite", "WasabiCloud", 0, 0, 9000), repo("nas", "NAS Außenstelle", "Smb", 8192, 3000, 4000, online=not crit),
-             repo("def", "Default Backup Repository", "WinLocal", 99.4, 1.4, 0)]
-    if sc == "manyrepos": repos += [repo(f"r{i}", f"Repo {i:02}", "WinLocal", 1000, 500, 400) for i in range(30)]
+    repos = [repo("repo1", "Hauptrepository", "WinLocal", 20480.0, 2.9 * 1024 if crit else 7680.5, 12000.0), repo("e1", "Extent A", "LinuxHardened", 40960, 1200 if crit else 21000, 25000, sobr=True, old=True, host="bkp-lnx01", path="/mnt/veeam/backup"),
+             repo("e2", "Extent B", "LinuxHardened", 40960, 19000, 22000, sobr=True, host="bkp-lnx02", path="/mnt/veeam/backup"), repo("sobr", "SOBR Hauptstandort", "ExtendableRepository", 81920, 40000, 47000),
+             repo("s3", "Wasabi Offsite", "WasabiCloud", 0, 0, 9000), repo("nas", "NAS Außenstelle", "Smb", 8192, 3000, 4000, online=not crit, path="\\\\nas01\\backup"),
+             repo("def", "Default Backup Repository", "WinLocal", 99.4, 1.4, 0, path="C:\\Backup")]
+    if sc == "manyrepos": repos += [repo(f"r{i}", f"Repo {i:02}", "WinLocal", 1000, 500, 400, path=f"/mnt/disk{i}/backup") for i in range(30)]
+    if sc == "shared":   # pairs (a, b) that share a volume, followed by pairs (x, y) that look similar but do not
+        repos = [repo("a1", "A1", "WinLocal", 1000, 500, 1, path="D:\\Backup1"), repo("b1", "B1", "WinLocal", 1000, 490, 1, host="BKP-HOST01", path="d:\\Backup2\\"),
+                 repo("a2", "A2", "LinuxLocal", 2000, 800, 1, host="lnx", path="/mnt/data/a"), repo("b2", "B2", "LinuxLocal", 2000, 800, 1, host="lnx", path="/mnt/data/b"),
+                 repo("a3", "A3", "Smb", 3000, 900, 1, host="gw1", path="\\\\nas\\share\\a"), repo("b3", "B3", "Smb", 3000, 900, 1, host="gw2", path="\\\\nas\\share\\b"),
+                 repo("x1", "Other drive", "WinLocal", 1000, 500, 1, path="E:\\Backup1"), repo("x2", "Other server", "WinLocal", 1000, 500, 1, host="srv2", path="D:\\Backup1"),
+                 repo("x3", "Other disk", "LinuxLocal", 2000, 800, 1, host="lnx", path="/mnt/data2/a"), repo("x4", "Mounted disk", "WinLocal", 5000, 500, 1, path="D:\\Mount\\1"),
+                 repo("x5", "Mounted disk 2", "WinLocal", 5000, 4000, 1, path="D:\\Mount\\2"), repo("x6", "No path", "WinLocal", 1000, 500, 1, path=None),
+                 repo("x7", "Unused", "WinLocal", 1000, 100, 0, path="D:\\Backup3")]
     proxies = [dict(id=U("p1"), name="VMware Backup Proxy", type="ViProxy", hostName="This server", isDisabled=False, isOnline=True, isOutOfDate=False),
                dict(id=U("p2"), name="Proxy 02", type="ViProxy", hostName="prx02", isDisabled=False, isOnline=not crit, isOutOfDate=False),
                dict(id=U("p3"), name="Proxy alt", type="ViProxy", hostName="prx03", isDisabled=True, isOnline=False, isOutOfDate=True)]

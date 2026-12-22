@@ -72,6 +72,16 @@ class T(unittest.TestCase):
     def test_paging(self):
         c, t, _ = self.prtg("busy"); self.assertEqual(c["Jobs aktiviert"], 157); self.assertEqual(c["Läufe erfolgreich (Intervall)"], 159)
 
+    def test_shared_volume(self):
+        c, t, _ = self.prtg("shared")
+        other = [(1000, 500), (1000, 500), (2000, 800), (5000, 500), (5000, 4000), (1000, 500)]
+        self.assertEqual(c["Gesamtkapazität"], (1000 + 2000 + 3000 + sum(o[0] for o in other)) * GB)
+        self.assertEqual(c["Freier Speicher gesamt"], (490 + 800 + 900 + sum(o[1] for o in other)) * GB)
+        self.assertEqual((c["Kapazität A1"], c["Kapazität B1"], c["Repositories in Verwendung"]), (1000 * GB, 1000 * GB, 12))   # single values stay
+        out = Path(TMP, "shared.html"); self.assertEqual(run("html", "--server", self.host, "--user", "shared", "--password", PW, "--thumbprint", self.thumb, "--lang", "de", "--out", str(out))[0], 0)
+        h = out.read_text("utf-8")
+        self.assertEqual(h.count("Gleiches Laufwerk wie: "), 6); self.assertIn("Gleiches Laufwerk wie: B2<", h)
+
     def test_channel_limit(self):
         for view, repos in (("all", 10), ("repos", 14)):
             c, t, _ = self.prtg("manyrepos", "--view", view, "--max-repos", "40", "--admin-checks")
