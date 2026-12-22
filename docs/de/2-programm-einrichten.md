@@ -15,6 +15,25 @@ Benötigt wird Windows 10/11 oder Windows Server 2016 und neuer mit .NET Framewo
    - Nur für das Dashboard: beliebig, z. B. `C:\Tools\VeeamRestMonitor`
 2. Aus dem Internet geladene Dateien blockiert Windows eventuell. Rechtsklick auf die EXE → **Eigenschaften** → unten **Zulassen** anhaken → **OK**.
 
+### Falls der Virenscanner das Programm blockiert
+
+Versionen mit einem Ordner `certificates` sind digital signiert, und zwar mit einem Zertifikat einer eigenen CA, die es nur für dieses Programm gibt. Windows und Virenscanner kennen diese CA nicht, deshalb gibst du sie einmal frei:
+
+- **Virenscanner:** Das Zertifikat `VeeamRestMonitor-Signing.cer` (oder seinen Fingerabdruck) als vertrauenswürdigen Herausgeber zulassen. Das gilt dann auch für künftige Versionen.
+- **Falls der Scanner nur Signaturen akzeptiert, die Windows für gültig hält:** `VeeamRestMonitor-CA.cer` per Gruppenrichtlinie verteilen, unter *Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Richtlinien für öffentliche Schlüssel → Vertrauenswürdige Stammzertifizierungsstellen*. Auf einem einzelnen Rechner in der PowerShell als Administrator im Programmordner:
+
+  ```powershell
+  Import-Certificate -FilePath .\certificates\VeeamRestMonitor-CA.cer -CertStoreLocation Cert:\LocalMachine\Root
+  ```
+
+Vertraue der CA nur, wenn du die Dateien aus diesem Projekt hast. Sie ist auf Codesignatur beschränkt, und ihr privater Schlüssel wurde nach dem Ausstellen des Signaturzertifikats verworfen. So prüfst du die Signatur:
+
+```powershell
+Get-AuthenticodeSignature .\VeeamRestMonitor.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
+```
+
+`Valid` erscheint, sobald der CA vertraut wird; vorher meldet Windows ein nicht vertrauenswürdiges Stammzertifikat. `HashMismatch` heißt, dass die Datei verändert wurde: dann nicht ausführen.
+
 ## 2.2 Einrichtung starten
 
 1. Startmenü → „PowerShell“ eintippen → **Als Administrator ausführen**.

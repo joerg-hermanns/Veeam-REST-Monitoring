@@ -15,6 +15,25 @@ You need Windows 10/11 or Windows Server 2016 and newer with .NET Framework 4.7.
    - For the dashboard only: anywhere, e.g. `C:\Tools\VeeamRestMonitor`
 2. Windows may block files downloaded from the internet. Right-click the EXE → **Properties** → tick **Unblock** at the bottom → **OK**.
 
+### If the virus scanner blocks the program
+
+Releases that contain a `certificates` folder are digitally signed, with a certificate from a private CA made only for this program. Windows and virus scanners do not know this CA, so you have to allow it once:
+
+- **Virus scanner:** allow the certificate `VeeamRestMonitor-Signing.cer` (or its thumbprint) as a trusted publisher. This also covers future versions.
+- **If the scanner only accepts signatures that Windows considers valid:** distribute `VeeamRestMonitor-CA.cer` by group policy under *Computer Configuration → Policies → Windows Settings → Security Settings → Public Key Policies → Trusted Root Certification Authorities*. On a single machine, in PowerShell as administrator in the program folder:
+
+  ```powershell
+  Import-Certificate -FilePath .\certificates\VeeamRestMonitor-CA.cer -CertStoreLocation Cert:\LocalMachine\Root
+  ```
+
+Only trust the CA if you obtained the files from this project. It is restricted to code signing, and its private key was discarded after the signing certificate had been issued. To check the signature:
+
+```powershell
+Get-AuthenticodeSignature .\VeeamRestMonitor.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
+```
+
+`Valid` appears once the CA is trusted; before that, Windows reports an untrusted root certificate. `HashMismatch` means the file was modified: do not run it.
+
 ## 2.2 Start the setup
 
 1. Start menu → type "PowerShell" → **Run as administrator**.
