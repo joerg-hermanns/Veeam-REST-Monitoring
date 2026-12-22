@@ -174,7 +174,7 @@ Auswertung
 
 PRTG
   --view all|jobs|repos Umfang des Sensors (Standard: all)
-  --max-repos 12        Anzahl Repositories mit eigenen Kanälen
+  --max-repos 10        Anzahl Repositories mit eigenen Kanälen
   --lookups             Statuskanal mit Lookup-Datei (siehe docs)
   --html DATEI          im selben Durchlauf zusätzlich das Dashboard schreiben
 
@@ -219,7 +219,7 @@ Evaluation
 
 PRTG
   --view all|jobs|repos sensor scope (default: all)
-  --max-repos 12        number of repositories with their own channels
+  --max-repos 10        number of repositories with their own channels
   --lookups             status channel using the lookup file (see docs)
   --html FILE           also write the dashboard in the same run
 

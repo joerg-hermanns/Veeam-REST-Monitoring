@@ -113,7 +113,7 @@ namespace VeeamRestMonitor
                 int off = x.UsedRepos.Count(r => r.Online == false);
                 Tile(b, L.T("Repositories in Verwendung", "Repositories in use"), x.UsedRepos.Count(r => r.Online != false).ToString(), off + L.T(" offline, ", " offline, ") + x.Repos.Count(r => !r.InUse) + L.T(" ungenutzt", " unused"),
                      off > 0 ? Level.Error : Level.Ok);
-                Tile(b, L.T("Geringster freier Speicher", "Lowest free space"), t != null ? Fmt.Percent(t.FreePercent.Value) : "–", t != null ? t.Name : "", t != null ? (Level?)RepoLevel(t, s) : null);
+                Tile(b, L.T("Geringster freier Speicher", "Lowest free space"), t != null ? Fmt.Percent(t.FreePercent.Value) : "–", t != null ? t.Name + ": " + t.FreeOfTotal + L.T(" frei", " free") : "", t != null ? (Level?)RepoLevel(t, s) : null);
             }
             b.Append("</section>\n");
 
@@ -250,7 +250,7 @@ namespace VeeamRestMonitor
                 {
                     string used = (100 - r.FreePercent.Value).ToString("0.#", CultureInfo.InvariantCulture);
                     string t = E(Fmt.Percent(100 - r.FreePercent.Value) + L.T(" belegt", " used"));
-                    b.Append("<div class=\"meter ").Append(l == Level.Ok ? "s1" : Cls(l)).Append("\" role=\"img\" aria-label=\"").Append(t).Append("\" data-tip=\"").Append(t).Append("\"><b style=\"width:").Append(used).Append("%\"></b></div>");
+                    b.Append("<div class=\"meter ").Append(l == Level.Ok ? "s1" : Cls(l)).Append("\" role=\"img\" aria-label=\"").Append(t).Append("\" data-tip=\"").Append(t).Append("\"><b style=\"width:").Append(used).Append("%\"></b></div><small>").Append(E(r.FreeOfTotal + L.T(" frei", " free"))).Append("</small>");
                 }
                 else b.Append("<span class=\"muted\">").Append(L.T("keine Kapazitätsangabe", "no capacity reported")).Append("</span>");
                 b.Append("</td><td class=\"n\">").Append(r.FreePercent.HasValue ? E(Fmt.Percent(r.FreePercent.Value)) : "–").Append("</td><td class=\"n\">").Append(E(r.FreePercent.HasValue ? Gb(r.FreeGB) : "–"))

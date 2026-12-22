@@ -10,7 +10,7 @@ Monitors **Veeam Backup & Replication 12 and 13** through the REST API – as a 
 
 - **Jobs:** enabled, running, disabled, failed in the interval, still failing, with warnings
 - **Data volume:** transferred and read in the interval
-- **Repositories:** in use, offline, free space in total and per repository
+- **Repositories:** in use, offline, free space and capacity in total and per repository
 - **Also:** time since the last successful backup (notices when *nothing* runs any more), proxies, configuration backup age, malware events, license term
 
 The evaluation interval is freely selectable (`90m`, `24h`, `7d` …), and so are all thresholds.

@@ -38,7 +38,7 @@ Der Kanal **Status** fasst alles zusammen:
 | 1 | 🟡 Warning | Sollte man sich ansehen, z. B. Speicher wird knapp |
 | 2 | 🔴 Down | Handlungsbedarf, z. B. Job fehlgeschlagen |
 
-Der Meldungstext des Sensors nennt die Ursachen, etwa: *“1 job(s) failed: SQL-Server; Repository Extent A has only 2.9 % free”*, mit deutschem Profil *„1 Job(s) fehlgeschlagen: SQL-Server; …“*.
+Der Meldungstext des Sensors nennt die Ursachen, etwa: *“1 job(s) failed: SQL-Server; Repository Extent A has only 2.9 % free (1.17 TB of 40 TB)”*, mit deutschem Profil *„1 Job(s) fehlgeschlagen: SQL-Server; …“*.
 Ist der Veeam-Server nicht erreichbar, geht der Sensor mit der Fehlerursache auf Down.
 
 **Tipp:** Klicke beim Kanal *Status* (oder *Lowest free space* / *Niedrigster freier Speicher*) auf die Stecknadel, um ihn zum Primärkanal zu machen.
@@ -59,7 +59,7 @@ aus einem Skript nur beim allerersten Scan. Zusätzliche Grenzwerte kannst du in
 | Wochenbetrachtung | `prtg --profile "default" --interval 7d` |
 | Zusätzlich HTML-Dashboard schreiben (eine Abfrage für beides) | `prtg --profile "default" --html "C:\inetpub\wwwroot\veeam.html"` |
 | Getrennte Sensoren für Jobs und Speicher | `prtg --profile "default" --view jobs` und `… --view repos` |
-| Viele Repositories (PRTG erlaubt offiziell 50 Kanäle) | `prtg --profile "default" --view repos --max-repos 20` |
+| Viele Repositories (je 3 Kanäle; PRTG erlaubt offiziell 50 Kanäle, also bis zu 10 Repositories im Gesamtsensor und 14 hier) | `prtg --profile "default" --view repos --max-repos 14` |
 | Deutsche Kanalnamen und Meldungen, unabhängig vom Profil | `prtg --profile "default" --lang de` |
 | Testjobs ausnehmen | `prtg --profile "default" --exclude-jobs "Test*,Lab*"` |
 

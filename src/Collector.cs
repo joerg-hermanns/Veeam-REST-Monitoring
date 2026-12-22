@@ -34,6 +34,17 @@ namespace VeeamRestMonitor
         public double? CapacityGB, FreeGB, UsedGB;
         public bool? Online;
         public bool OutOfDate, InUse;
+        /// <summary>"1.17 TB of 40 TB"; null if the repository reports no capacity.</summary>
+        public string FreeOfTotal
+        {
+            get
+            {
+                const double GB = 1024.0 * 1024 * 1024;
+                if (!FreePercent.HasValue) return null;
+                string free = Fmt.Bytes(FreeGB.Value * GB), total = Fmt.Bytes(CapacityGB.Value * GB);
+                return L.T(free + " von " + total, free + " of " + total);
+            }
+        }
         public double? FreePercent
         {
             // Object storage usually reports no capacity, so there is no meaningful percentage.
@@ -390,8 +401,8 @@ namespace VeeamRestMonitor
                 Group(x, Level.Error, x.UsedRepos.Where(r => r.Online == false).Select(r => r.Name), "Repository(s) offline", "repo(s) offline");
                 foreach (var r in x.UsedRepos.Where(r => r.FreePercent.HasValue).OrderBy(r => r.FreePercent.Value))
                     if (r.FreePercent < s.FreeWarn || r.FreePercent < s.FreeCrit)
-                        x.Add(r.FreePercent < s.FreeCrit ? Level.Error : Level.Warning, L.T("Repository " + r.Name + " nur noch " + Fmt.Percent(r.FreePercent.Value) + " frei",
-                                                                                            "Repository " + r.Name + " has only " + Fmt.Percent(r.FreePercent.Value) + " free"));
+                        x.Add(r.FreePercent < s.FreeCrit ? Level.Error : Level.Warning, L.T("Repository " + r.Name + " nur noch " + Fmt.Percent(r.FreePercent.Value) + " frei (" + r.FreeOfTotal + ")",
+                                                                                            "Repository " + r.Name + " has only " + Fmt.Percent(r.FreePercent.Value) + " free (" + r.FreeOfTotal + ")"));
             }
             if (x.Proxies != null)
                 Group(x, Level.Warning, x.Proxies.Where(p => !p.Disabled && !p.Online).Select(p => p.Name), "Proxy(s) offline", "proxy server(s) offline");

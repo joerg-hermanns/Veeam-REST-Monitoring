@@ -36,7 +36,7 @@ The **Status** channel summarizes everything:
 | 1 | 🟡 Warning | Worth a look, e.g. space is getting low |
 | 2 | 🔴 Down | Action required, e.g. a job failed |
 
-The sensor message names the causes, for example: *"1 job(s) failed: SQL-Server; Repository Extent A has only 2.9 % free"*.
+The sensor message names the causes, for example: *"1 job(s) failed: SQL-Server; Repository Extent A has only 2.9 % free (1.17 TB of 40 TB)"*.
 If the Veeam server cannot be reached, the sensor goes Down and shows the reason.
 
 **Tip:** click the pin symbol of the *Status* channel (or *Lowest free space*) to make it the primary channel.
@@ -57,7 +57,7 @@ from a script only during the very first scan. You can add further limits per ch
 | Weekly view | `prtg --profile "default" --interval 7d` |
 | Also write the HTML dashboard (one query for both) | `prtg --profile "default" --html "C:\inetpub\wwwroot\veeam.html"` |
 | Separate sensors for jobs and storage | `prtg --profile "default" --view jobs` and `… --view repos` |
-| Many repositories (PRTG officially supports 50 channels) | `prtg --profile "default" --view repos --max-repos 20` |
+| Many repositories (3 channels each; PRTG officially supports 50 channels, i.e. up to 10 repositories in the full sensor and 14 here) | `prtg --profile "default" --view repos --max-repos 14` |
 | German channel names and messages, regardless of the profile | `prtg --profile "default" --lang de` |
 | Exclude test jobs | `prtg --profile "default" --exclude-jobs "Test*,Lab*"` |
 

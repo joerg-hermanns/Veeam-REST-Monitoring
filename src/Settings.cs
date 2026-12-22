@@ -35,7 +35,7 @@ namespace VeeamRestMonitor
         public string ExcludeJobs = "", ExcludeRepos = "";
 
         public string View = "all";
-        public int MaxRepos = 12;
+        public int MaxRepos = 10;
         public bool Lookups;
         public string Lang = "en";
         public int Timeout = 50;

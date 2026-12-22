@@ -43,6 +43,9 @@ class T(unittest.TestCase):
         self.assertEqual(c["Repositories in Verwendung"], 5)           # without the unused default repository and the SOBR aggregate
         self.assertAlmostEqual(c["Niedrigster freier Speicher"], 3000 / 8192 * 100, 1)
         self.assertNotIn("Frei % Wasabi Offsite", c); self.assertIn("Frei % NAS Außenstelle", c)
+        # capacity next to free space: per repository and in total (SOBR aggregate and unused repository excluded)
+        self.assertEqual(c["Kapazität NAS Außenstelle"], 8192 * GB); self.assertEqual(c["Frei NAS Außenstelle"], 3000 * GB)
+        self.assertEqual(c["Gesamtkapazität"], (20480 + 2 * 40960 + 8192) * GB); self.assertNotIn("Kapazität Wasabi Offsite", c)
         self.assertEqual(c["Lizenz Resttage"], 200)
         self.assertNotIn("ok", self.s.tokens.values())               # logged out cleanly
 
@@ -56,7 +59,7 @@ class T(unittest.TestCase):
         self.assertEqual((c["Jobs fehlerhaft (Intervall)"], c["Jobs fehlerhaft (aktuell)"], c["Jobs mit Warnung (Intervall)"]), (2, 1, 1))
         self.assertEqual((c["Repositories offline"], c["Proxys offline"], c["Malware-Ereignisse (Intervall)"]), (1, 1, 1))
         for s in ("SQL-Server", "Exchange", "Extent A", "Hauptrepository", "NAS Außenstelle", "Lizenz", "Konfigurationssicherung"): self.assertIn(s, t)
-        self.assertNotIn("#", t)
+        self.assertNotIn("#", t); self.assertIn("2,9 % frei (1,17 TB von 40 TB)", t)
 
     def test_thresholds_and_excludes(self):
         c, t, _ = self.prtg("crit", "--exclude-jobs", "SQL*,Exch*", "--exclude-repos", "NAS*,Extent*", "--free-warn", "10", "--ignore-job-warnings", "--config-warn", "0")
@@ -68,6 +71,11 @@ class T(unittest.TestCase):
 
     def test_paging(self):
         c, t, _ = self.prtg("busy"); self.assertEqual(c["Jobs aktiviert"], 157); self.assertEqual(c["Läufe erfolgreich (Intervall)"], 159)
+
+    def test_channel_limit(self):
+        for view, repos in (("all", 10), ("repos", 14)):
+            c, t, _ = self.prtg("manyrepos", "--view", view, "--max-repos", "40", "--admin-checks")
+            self.assertEqual(sum(n.startswith("Kapazität ") for n in c), repos); self.assertIn("ohne eigenen Kanal", t)
 
     def test_views(self):
         self.assertNotIn("Repositories offline", self.prtg("ok", "--view", "jobs")[0]); self.assertNotIn("Jobs laufend", self.prtg("ok", "--view", "repos")[0])
@@ -119,7 +127,7 @@ class T(unittest.TestCase):
         base = ["--server", self.host, "--user", "crit", "--password", PW, "--thumbprint", self.thumb, "--admin-checks"]
         page = Path(TMP, "en.html"); x = ET.fromstring(run("prtg", *base, "--html", str(page))[1])
         ch = [r.findtext("channel") for r in x.findall("result")]
-        for n in ("Jobs running", "Jobs failed (interval)", "Data transferred (interval)", "Lowest free space"): self.assertIn(n, ch)
+        for n in ("Jobs running", "Jobs failed (interval)", "Data transferred (interval)", "Lowest free space", "Total capacity", "Capacity Extent A"): self.assertIn(n, ch)
         self.assertIn("1 job(s) failed: SQL-Server", x.findtext("text"))
         import html
         german = r"Läufe|Fehler(?!:)|Warnung|Jobs? mit|frei\b|Übertrag|gelesen|Letzte|Stand |Zeitraum|deaktiviert|Lizenz|verfügbar|Dauer|Tage"

@@ -23,7 +23,8 @@
 | Time since last success | Zeit seit letztem Erfolg | `/jobs/states`, `/sessions` | 12.0 |
 | Repositories in use | Repositories in Verwendung | `/backupInfrastructure/repositories/states` | 12.0 |
 | Repositories offline | Repositories offline | ebenso; vor 12.3 liefert Veeam keinen Online-Status | 12.3 |
-| Lowest free space, Total free space, Free % …, Free … | Niedrigster / gesamter freier Speicher, frei je Repository | ebenso | 12.0 |
+| Lowest free space, Total free space, Total capacity | Niedrigster freier Speicher, Freier Speicher gesamt, Gesamtkapazität | ebenso | 12.0 |
+| Je Repository: Free % …, Free …, Capacity … | Frei % …, Frei …, Kapazität … | ebenso | 12.0 |
 | Proxies offline | Proxys offline | `/backupInfrastructure/proxies/states` | 13.0 |
 | Malware events (interval) | Malware-Ereignisse | `/malwareDetection/events` | 12.1, Rolle siehe Schritt 1.6 |
 | Configuration backup age | Alter Konfigurationssicherung | `/sessions` | 12.0 |

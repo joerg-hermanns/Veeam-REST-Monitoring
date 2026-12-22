@@ -1,4 +1,4 @@
-"""Simulated Veeam REST server (for tests/demos only). The user name selects the scenario: ok, crit, viewer, busy, empty, broken, slow."""
+"""Simulated Veeam REST server (for tests/demos only). The user name selects the scenario: ok, crit, viewer, busy, empty, broken, slow, manyrepos."""
 import http.server, json, random, ssl, subprocess, sys, threading, time, urllib.parse, uuid
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -61,6 +61,7 @@ def world(sc):
              repo("e2", "Extent B", "LinuxHardened", 40960, 19000, 22000, sobr=True), repo("sobr", "SOBR Hauptstandort", "ExtendableRepository", 81920, 40000, 47000),
              repo("s3", "Wasabi Offsite", "WasabiCloud", 0, 0, 9000), repo("nas", "NAS Außenstelle", "Smb", 8192, 3000, 4000, online=not crit),
              repo("def", "Default Backup Repository", "WinLocal", 99.4, 1.4, 0)]
+    if sc == "manyrepos": repos += [repo(f"r{i}", f"Repo {i:02}", "WinLocal", 1000, 500, 400) for i in range(30)]
     proxies = [dict(id=U("p1"), name="VMware Backup Proxy", type="ViProxy", hostName="This server", isDisabled=False, isOnline=True, isOutOfDate=False),
                dict(id=U("p2"), name="Proxy 02", type="ViProxy", hostName="prx02", isDisabled=False, isOnline=not crit, isOutOfDate=False),
                dict(id=U("p3"), name="Proxy alt", type="ViProxy", hostName="prx03", isDisabled=True, isOnline=False, isOutOfDate=True)]

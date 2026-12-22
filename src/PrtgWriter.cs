@@ -81,6 +81,7 @@ namespace VeeamRestMonitor
                 {
                     c.Add(L.T("Niedrigster freier Speicher", "Lowest free space"), sized.Min(r => r.FreePercent.Value), "Percent", "");
                     c.Add(L.T("Freier Speicher gesamt", "Total free space"), sized.Sum(r => r.FreeGB.Value) * GB, "BytesDisk", "");
+                    c.Add(L.T("Gesamtkapazität", "Total capacity"), sized.Sum(r => r.CapacityGB.Value) * GB, "BytesDisk", "");
                 }
                 if (x.Proxies != null) c.Count_(L.T("Proxys offline", "Proxies offline"), x.Proxies.Count(p => !p.Disabled && !p.Online));
                 if (x.MalwareInfected.HasValue) c.Count_(L.T("Malware-Ereignisse (Intervall)", "Malware events (interval)"), x.MalwareInfected.Value + x.MalwareSuspicious.Value);
@@ -88,11 +89,12 @@ namespace VeeamRestMonitor
                 if (x.LicenseDays.HasValue) c.Add(L.T("Lizenz Resttage", "License days left"), Math.Floor(x.LicenseDays.Value), "Custom", "<customunit>" + L.T("Tage", "days") + "</customunit>");
 
                 // Alphabetical, so the same repositories keep the same channels in every scan.
-                int max = Math.Min(s.MaxRepos, (MaxChannels - c.Count) / 2);
+                int max = Math.Min(s.MaxRepos, (MaxChannels - c.Count) / 3);
                 foreach (var r in sized.Take(max))
                 {
                     c.Add(L.T("Frei % ", "Free % ") + r.Name, r.FreePercent.Value, "Percent", "");
                     c.Add(L.T("Frei ", "Free ") + r.Name, r.FreeGB.Value * GB, "BytesDisk", "");
+                    c.Add(L.T("Kapazität ", "Capacity ") + r.Name, r.CapacityGB.Value * GB, "BytesDisk", "");
                 }
                 omitted = s.MaxRepos == 0 ? 0 : Math.Max(0, sized.Count - max);
             }

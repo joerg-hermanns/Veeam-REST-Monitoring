@@ -10,7 +10,7 @@
 
 - **Jobs:** aktiv, laufend, deaktiviert, fehlerhaft im Intervall, weiterhin fehlerhaft, mit Warnung
 - **Datenmenge:** im Intervall übertragen und gelesen
-- **Repositories:** in Verwendung, offline, freier Speicher gesamt und je Repository
+- **Repositories:** in Verwendung, offline, freier Speicher und Kapazität, gesamt und je Repository
 - **Zusätzlich:** Zeit seit dem letzten erfolgreichen Backup (erkennt, wenn *gar nichts* mehr läuft), Proxys, Alter der Konfigurationssicherung, Malware-Ereignisse, Lizenzlaufzeit
 
 Das Auswertungsintervall ist frei wählbar (`90m`, `24h`, `7d` …), ebenso alle Schwellwerte.
