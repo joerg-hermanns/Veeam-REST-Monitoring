@@ -24,7 +24,7 @@ class T(unittest.TestCase):
         cls.thumb = hashlib.sha256(ssl.PEM_cert_to_DER_cert(Path(TMP, "c.pem").read_text())).hexdigest()
 
     def prtg(self, user, *a, server=None):
-        rc, out, _ = run("prtg", "--server", server or self.host, "--user", user, "--password", PW, "--thumbprint", self.thumb, *a)
+        rc, out, _ = run("prtg", "--server", server or self.host, "--user", user, "--password", PW, "--thumbprint", self.thumb, *(() if "--lang" in a else ("--lang", "de")), *a)
         self.assertEqual(rc, 0); out.decode("ascii")
         x = ET.fromstring(out)
         ch = {r.findtext("channel"): float(r.findtext("value")) for r in x.findall("result")}
@@ -43,7 +43,7 @@ class T(unittest.TestCase):
         self.assertEqual(c["Repositories in Verwendung"], 5)           # ohne ungenutztes Default- und SOBR-Sammelobjekt
         self.assertAlmostEqual(c["Niedrigster freier Speicher"], 3000 / 8192 * 100, 1)
         self.assertNotIn("Frei % Wasabi Offsite", c); self.assertIn("Frei % NAS Außenstelle", c)
-        self.assertEqual(c["Lizenz Resttage"], 199)
+        self.assertEqual(c["Lizenz Resttage"], 200)
         self.assertNotIn("ok", self.s.tokens.values())               # sauber abgemeldet
 
     def test_interval(self):
@@ -85,7 +85,7 @@ class T(unittest.TestCase):
         t0 = time.time(); r = self.prtg("slow", "--timeout", "5"); self.assertEqual(r[2], "1"); self.assertIn("Zeit", r[1]); self.assertLess(time.time() - t0, 10)
         self.assertEqual(self.prtg("ok", server="127.0.0.1:1")[2], "1")
         n = len(self.s.log)
-        rc, out, _ = run("prtg", "--server", self.host, "--user", "ok", "--password", "falsch", "--thumbprint", self.thumb)
+        rc, out, _ = run("prtg", "--server", self.host, "--user", "ok", "--password", "falsch", "--thumbprint", self.thumb, "--lang", "de")
         self.assertIn("abgelehnt", ET.fromstring(out).findtext("text")); self.assertNotIn(b"falsch", out)
         self.assertEqual(sum("token" in l for l in self.s.log[n:]), 1)  # nur ein Anmeldeversuch (Kontosperrung!)
         for a in ([], ["prtg", "--quatsch", "1"], ["prtg", "--interval", "abc", "--server", "x"], ["prtg", "--profile", "fehlt"]):
@@ -115,8 +115,32 @@ class T(unittest.TestCase):
         self.assertEqual(len(re.findall(r":\(F\)", acl)), 3, acl); self.assertNotIn("(I)", acl)
         rc, out, _ = run("prtg", "--profile", "p1"); self.assertIsNone(ET.fromstring(out).find("error"), out)
 
+    def test_english_is_default(self):
+        base = ["--server", self.host, "--user", "crit", "--password", PW, "--thumbprint", self.thumb, "--admin-checks"]
+        page = Path(TMP, "en.html"); x = ET.fromstring(run("prtg", *base, "--html", str(page))[1])
+        ch = [r.findtext("channel") for r in x.findall("result")]
+        for n in ("Jobs running", "Jobs failed (interval)", "Data transferred (interval)", "Lowest free space"): self.assertIn(n, ch)
+        self.assertIn("1 job(s) failed: SQL-Server", x.findtext("text"))
+        import html
+        german = r"Läufe|Fehler(?!:)|Warnung|Jobs? mit|frei\b|Übertrag|gelesen|Letzte|Stand |Zeitraum|deaktiviert|Lizenz|verfügbar|Dauer|Tage"
+        h = html.unescape(page.read_text("utf-8")); self.assertIn('<html lang="en">', h)
+        for t in (x.findtext("text"), " ".join(ch), h): self.assertIsNone(re.search(german, t), re.search(german, t))
+        self.assertIn(b"Usage:", run("help")[1]); self.assertIn(b"Aufruf:", run("help", "--lang", "de")[1])
+        self.assertIn("Credentials", ET.fromstring(run("prtg", "--server", "x")[1]).findtext("text"))
+        self.assertIn("Unknown language", ET.fromstring(run("prtg", "--server", "x", "--lang", "fr")[1]).findtext("text"))
+
+    def test_language_in_profile(self):
+        base = ["--server", self.host, "--user", "ok", "--password", PW, "--thumbprint", self.thumb]
+        names = lambda *a: [r.findtext("channel") for r in ET.fromstring(run("prtg", *a)[1]).findall("result")]
+        self.assertEqual(run("setup", "--profile", "de", *base, "--lang", "de")[0], 0); self.assertIn("Jobs laufend", names("--profile", "de"))
+        self.assertIn("Jobs running", names("--profile", "de", "--lang", "en"))                      # Schalter schlägt Profil
+        # Assistent: Sprachfrage zuerst, Eingabe "de"; Kennwort kommt bei umgeleiteter Eingabe in der Konsolen-Codepage
+        rc, out, err = run("setup", "--profile", "ask", "--password", PW, "--thumbprint", self.thumb, stdin=b"de\r\n")
+        self.assertIn(b"Einrichtung", out); self.assertEqual(rc, 1)
+        rc, out, err = run("setup", "--profile", "ask", stdin=b"\r\n"); self.assertIn(b"Setup", out)
+
     def test_html(self):
-        a = ["html", "--server", self.host, "--user", "crit", "--password", PW, "--thumbprint", self.thumb, "--admin-checks", "--out", str(Path(TMP, "d.html"))]
+        a = ["html", "--server", self.host, "--user", "crit", "--password", PW, "--thumbprint", self.thumb, "--admin-checks", "--lang", "de", "--out", str(Path(TMP, "d.html"))]
         rc, out, err = run(*a); self.assertEqual(rc, 0, err)
         h = Path(TMP, "d.html").read_text("utf-8")
         self.assertIn("&lt;b&gt;VSS&lt;/b&gt;", h); self.assertNotIn("<b>VSS", h); self.assertNotIn("http://", h); self.assertIn("vbr01.demo.local", h)

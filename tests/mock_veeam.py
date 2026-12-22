@@ -117,7 +117,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p in ("/license", "/serverInfo"):
             if sc == "viewer": return self.err(403, "Access denied")
             if p == "/serverInfo": return self.out(200, dict(name="vbr01.demo.local", buildVersion="13.0.1.180"))
-            return self.out(200, dict(status="Valid", edition="EnterprisePlus", type="Subscription", expirationDate=iso(NOW + timedelta(days=20 if sc == "crit" else 200)),
+            return self.out(200, dict(status="Valid", edition="EnterprisePlus", type="Subscription", expirationDate=iso(NOW + timedelta(days=20 if sc == "crit" else 200, hours=12)),
                                       instanceLicenseSummary=dict(licensedInstancesNumber=100.0, usedInstancesNumber=64.0)))
         if p == "/jobs/states": d = w["jobs"]
         elif p == "/sessions":

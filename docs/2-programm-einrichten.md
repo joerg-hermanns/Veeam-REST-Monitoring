@@ -27,9 +27,11 @@ Benötigt wird Windows 10/11 oder Windows Server 2016 und neuer mit .NET Framewo
    .\VeeamRestMonitor.exe setup
    ```
 
-So sieht das aus:
+Die erste Frage legt die Sprache fest. Standard ist Englisch; mit `de` läuft alles Weitere auf Deutsch, auch Dashboard und PRTG-Kanäle. So sieht das aus:
 
 ```text
+Language / Sprache (en/de) [en]: de
+
 === Veeam REST Monitor - Einrichtung ===
 Veeam-Server (Name oder IP, ggf. :Port): veeam01
 Benutzer (z. B. DOMAIN\svc-prtg-veeam): FIRMA\svc-veeam-monitor
@@ -68,6 +70,13 @@ Optionen, die du bei `setup` angibst, werden im Profil gespeichert. Beispiel: Wa
 
 Dabei werden alle Werte des Profils neu geschrieben; gib also alle Abweichungen vom Standard gemeinsam an. Alternativ hängst du die Optionen
 an den einzelnen Aufruf bzw. in PRTG an die Parameter an. Alle Optionen: [Metriken und Optionen](4-metriken-und-optionen.md).
+
+## 2.5 Sprache später ändern
+
+`setup` erneut ausführen und bei der Sprachfrage anders antworten. Profile, die mit der ersten, rein deutschen Fassung angelegt wurden, bleiben auf Deutsch.
+
+> **Achtung bei bestehenden PRTG-Sensoren:** Die Kanalnamen hängen von der Sprache ab. Nach einem Wechsel legt PRTG neue Kanäle an, und die alten
+> bleiben ohne neue Werte stehen. Lege die Sprache deshalb vor dem Anlegen des Sensors fest oder lege den Sensor danach neu an.
 
 ## Wo liegt mein Kennwort?
 

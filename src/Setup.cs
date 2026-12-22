@@ -36,14 +36,20 @@ namespace VeeamRestMonitor
 
         public static int Run(Settings s)
         {
+            bool interactive = s.Server == null || s.User == null && s.ClientId == null || s.Password == null && s.ClientSecret == null;
             Console.WriteLine();
+            if (interactive)
+            {
+                s.Lang = L.Parse(Ask("Language / Sprache (en/de)", s.Lang));
+                L.English = s.Lang == "en";
+                Console.WriteLine();
+            }
             Console.WriteLine(L.T("=== Veeam REST Monitor - Einrichtung ===", "=== Veeam REST Monitor - Setup ==="));
             Console.WriteLine(L.T("Werte in [Klammern] werden mit der Eingabetaste übernommen.", "Press Enter to accept values in [brackets]."));
             Console.WriteLine();
 
             string profile = s.Profile ?? "default";
-            bool interactive = true;
-            if (s.Server == null || s.User == null && s.ClientId == null || s.Password == null && s.ClientSecret == null)
+            if (interactive) // sonst wurde alles per Parameter übergeben: Rückfragen auf das Nötige beschränken
             {
                 s.Set("server", Ask(L.T("Veeam-Server (Name oder IP, ggf. :Port)", "Veeam server (name or IP, optionally :port)"), s.Server) ?? "");
                 if (s.ClientId == null)
@@ -53,7 +59,6 @@ namespace VeeamRestMonitor
                 }
                 else s.ClientSecret = AskSecret("Client Secret");
             }
-            else interactive = false; // alles per Parameter übergeben: Rückfragen auf das Nötige beschränken
             s.RequireCredentials();
             s.Timeout = Math.Max(s.Timeout, 60);
 
@@ -129,7 +134,7 @@ namespace VeeamRestMonitor
         {
             get
             {
-                return L.English || System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "de" ? En : De;
+                return L.English ? En : De;
             }
         }
 
@@ -165,7 +170,7 @@ Auswertung
   --ignore-job-warnings                  Jobs mit ""Warnung"" nicht melden
   --exclude-jobs ""Test*,Lab*""            Jobs ausnehmen
   --exclude-repos ""Alt*""                 Repositories ausnehmen
-  --lang de|en
+  --lang en|de                           Ausgabesprache (Standard: en)
 
 PRTG
   --view all|jobs|repos Umfang des Sensors (Standard: all)
@@ -210,7 +215,7 @@ Evaluation
   --ignore-job-warnings                  do not report jobs with ""Warning""
   --exclude-jobs ""Test*,Lab*""            exclude jobs
   --exclude-repos ""Old*""                 exclude repositories
-  --lang de|en
+  --lang en|de                           output language (default: en)
 
 PRTG
   --view all|jobs|repos sensor scope (default: all)

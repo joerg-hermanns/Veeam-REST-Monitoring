@@ -2,7 +2,7 @@
 <ValueLookup id="veeamrestmonitor.status" desiredValue="0" undefinedState="Warning" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="PaeValueLookup.xsd">
   <Lookups>
     <SingleInt state="OK" value="0">OK</SingleInt>
-    <SingleInt state="Warning" value="1">Warnung</SingleInt>
-    <SingleInt state="Error" value="2">Fehler</SingleInt>
+    <SingleInt state="Warning" value="1">Warning</SingleInt>
+    <SingleInt state="Error" value="2">Error</SingleInt>
   </Lookups>
 </ValueLookup>

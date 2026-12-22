@@ -52,7 +52,7 @@ namespace VeeamRestMonitor
             var c = new Channels();
             // Alle Schwellwerte wertet das Programm selbst aus und verdichtet sie zu diesem Kanal. Grund: PRTG übernimmt Grenzwerte
             // aus dem Skript nur beim ersten Scan; so wirken spätere Änderungen am Profil trotzdem sofort.
-            if (s.Lookups) c.Add("Status", (int)x.Status, "Custom", "<valuelookup>veeamrestmonitor.status</valuelookup>");
+            if (s.Lookups) c.Add("Status", (int)x.Status, "Custom", "<valuelookup>veeamrestmonitor.status" + (L.English ? "" : ".de") + "</valuelookup>");
             else c.Add("Status", (int)x.Status, "Custom", "<customunit>(0=OK 1=Warn 2=Err)</customunit><limitmode>1</limitmode><limitmaxwarning>0.5</limitmaxwarning><limitmaxerror>1.5</limitmaxerror>");
 
             if (s.View != "repos")

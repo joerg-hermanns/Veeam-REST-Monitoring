@@ -25,6 +25,16 @@ Nachschlagen: [Metriken, Schwellwerte und Optionen](docs/4-metriken-und-optionen
 .\VeeamRestMonitor.exe setup
 ```
 
+## Sprache
+
+Das Programm arbeitet standardmäßig auf **Englisch**. Deutsch wählst du im Einrichtungsassistenten (erste Frage) oder mit `--lang de`:
+
+```powershell
+.\VeeamRestMonitor.exe setup --lang de
+```
+
+Die Auswahl wird im Profil gespeichert und gilt für Dashboard, PRTG-Sensor und Meldungen. `--lang` am einzelnen Aufruf hat Vorrang.
+
 ## Eigenschaften
 
 - **Sparsam:** kompiliertes Programm, etwa 9 Anfragen je Scan, beendet sich sofort wieder
@@ -50,6 +60,6 @@ python tests/run_tests.py
 Entwickelt anhand der offiziellen [OpenAPI-Spezifikationen](https://helpcenter.veeam.com/references/vbr/13/rest/) (1.1-rev0 bis 1.3-rev3) und getestet gegen einen Simulator.
 Ein Test an einem echten Veeam-Server und in einer echten PRTG-Installation steht noch aus.
 
-*English: dashboard and PRTG sensor for Veeam B&R 12/13 via REST API. Add `--lang en` for English output; `VeeamRestMonitor.exe help` lists all options.*
+*English: dashboard and PRTG sensor for Veeam B&R 12/13 via REST API. The program itself is in English by default; `VeeamRestMonitor.exe help` lists all options.*
 
 Kein offizielles Produkt von Veeam oder Paessler. Die Produktnamen sind Marken ihrer Inhaber.

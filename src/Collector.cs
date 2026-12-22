@@ -387,16 +387,16 @@ namespace VeeamRestMonitor
             }
             if (s.View != "jobs")
             {
-                Group(x, Level.Error, x.UsedRepos.Where(r => r.Online == false).Select(r => r.Name), "Repository(s) offline", "repositories offline");
+                Group(x, Level.Error, x.UsedRepos.Where(r => r.Online == false).Select(r => r.Name), "Repository(s) offline", "repo(s) offline");
                 foreach (var r in x.UsedRepos.Where(r => r.FreePercent.HasValue).OrderBy(r => r.FreePercent.Value))
                     if (r.FreePercent < s.FreeWarn || r.FreePercent < s.FreeCrit)
                         x.Add(r.FreePercent < s.FreeCrit ? Level.Error : Level.Warning, L.T("Repository " + r.Name + " nur noch " + Fmt.Percent(r.FreePercent.Value) + " frei",
                                                                                             "Repository " + r.Name + " has only " + Fmt.Percent(r.FreePercent.Value) + " free"));
             }
             if (x.Proxies != null)
-                Group(x, Level.Warning, x.Proxies.Where(p => !p.Disabled && !p.Online).Select(p => p.Name), "Proxy(s) offline", "proxies offline");
+                Group(x, Level.Warning, x.Proxies.Where(p => !p.Disabled && !p.Online).Select(p => p.Name), "Proxy(s) offline", "proxy server(s) offline");
             if (x.MalwareInfected > 0) x.Add(Level.Error, x.MalwareInfected + " " + L.T("Malware-Fund(e) (infiziert)", "malware detection(s) (infected)"));
-            if (x.MalwareSuspicious > 0) x.Add(Level.Warning, x.MalwareSuspicious + " " + L.T("verdächtige Malware-Ereignisse", "suspicious malware events"));
+            if (x.MalwareSuspicious > 0) x.Add(Level.Warning, x.MalwareSuspicious + " " + L.T("verdächtige Malware-Ereignisse", "suspicious malware event(s)"));
             if (x.ConfigBackupChecked && s.ConfigWarn > 0)
             {
                 if (!x.ConfigBackup.HasValue) x.Add(Level.Warning, L.T("Keine erfolgreiche Konfigurationssicherung gefunden", "No successful configuration backup found"));

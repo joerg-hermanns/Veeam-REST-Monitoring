@@ -7,7 +7,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Veeam REST Monitor")]
 [assembly: AssemblyProduct("Veeam REST Monitor")]
-[assembly: AssemblyDescription("Dashboard und PRTG-Sensor für Veeam Backup & Replication")]
+[assembly: AssemblyDescription("Dashboard and PRTG sensor for Veeam Backup & Replication")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 
@@ -18,6 +18,9 @@ namespace VeeamRestMonitor
         static int Main(string[] args)
         {
             string cmd = args.Length > 0 && !args[0].StartsWith("--") ? args[0].ToLowerInvariant() : (args.Length > 0 ? "prtg" : "");
+            // Die Hilfe wertet keine Einstellungen aus, soll aber --lang beachten.
+            for (int i = 0; i < args.Length; i++)
+                if (args[i].ToLowerInvariant() == "--lang=de" || args[i].ToLowerInvariant() == "--lang" && i + 1 < args.Length && args[i + 1].ToLowerInvariant() == "de") L.English = false;
             if (cmd == "help" || Array.IndexOf(args, "--help") >= 0) { Console.WriteLine(Help.Text); return 0; }
             if (cmd == "version") { Console.WriteLine(Assembly.GetExecutingAssembly().GetName().Version.ToString(3)); return 0; }
             if (cmd == "prtg") return Prtg(args);

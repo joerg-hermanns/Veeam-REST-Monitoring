@@ -236,7 +236,7 @@ namespace VeeamRestMonitor
 
         static void RepoTable(StringBuilder b, Snapshot x, Settings s)
         {
-            Head(b, "Backup-Repositories", "Repository", L.T("Zustand", "State"), L.T("Belegung", "Usage"), L.T(">Frei %", ">Free %"), L.T(">Frei", ">Free"), L.T(">Kapazität", ">Capacity"), L.T(">Backups", ">Backups"));
+            Head(b, L.T("Backup-Repositories", "Backup repositories"), "Repository", L.T("Zustand", "State"), L.T("Belegung", "Usage"), L.T(">Frei %", ">Free %"), L.T(">Frei", ">Free"), L.T(">Kapazität", ">Capacity"), L.T(">Backups", ">Backups"));
             foreach (var r in x.Repos.OrderByDescending(r => r.InUse).ThenBy(r => r.FreePercent ?? 101).ThenBy(r => r.Name))
             {
                 Level l = RepoLevel(r, s);
@@ -332,7 +332,7 @@ header{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;
 .banner h2{font-size:24px;line-height:36px}.banner>.ico{width:36px;height:36px;font-size:20px}.banner ul{list-style:none;margin:8px 0 0;padding:0}.banner li{margin:5px 0;overflow-wrap:anywhere}
 .ico{display:inline-flex;flex:none;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:11px;font-weight:700;color:#fff}.ico.good{background:var(--good)}.ico.warn{background:var(--warn);color:#0b0b0b}.ico.crit{background:var(--crit)}
 .badge{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.banner .badge{font-weight:600;margin-right:4px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.tile{padding:14px 16px}.label,.sub{color:var(--ink2);font-size:13px}.value{font-size:26px;font-weight:600;line-height:1.35;display:flex;align-items:center;gap:8px}.sub{overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.tile{padding:14px 16px}.label,.sub{color:var(--ink2);font-size:13px}.value{font-size:23px;font-weight:600;line-height:1.35;display:flex;align-items:center;gap:8px}.sub{overflow-wrap:anywhere}
 .charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}figure{margin:0}figcaption{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .legend{display:flex;gap:12px;color:var(--ink2);font-size:12px}.k{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}.good.k,b.good{background:var(--good)}.warn.k,b.warn{background:var(--warn)}.crit.k,b.crit{background:var(--crit)}b.s1{background:var(--s1)}
 .plot{display:flex;gap:8px;height:210px;padding-bottom:24px}.axis{display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.axis span{line-height:0}

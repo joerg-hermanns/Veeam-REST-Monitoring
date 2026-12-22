@@ -14,7 +14,17 @@ namespace VeeamRestMonitor
 
     public static class L
     {
-        public static bool English = false;
+        /// <summary>Englisch ist Standard; Deutsch per --lang de oder im Profil.</summary>
+        public static bool English = true;
+
+        /// <summary>Sprachkürzel normalisieren: en/english, de/deutsch/german.</summary>
+        public static string Parse(string v)
+        {
+            v = (v ?? "").Trim().ToLowerInvariant();
+            if (v == "en" || v == "english" || v == "englisch") return "en";
+            if (v == "de" || v == "deutsch" || v == "german") return "de";
+            throw new MonitorException(T("Unbekannte Sprache '" + v + "'. Möglich sind en und de.", "Unknown language '" + v + "'. Use en or de."));
+        }
         public static string T(string de, string en) { return English ? en : de; }
         public static CultureInfo Culture
         {

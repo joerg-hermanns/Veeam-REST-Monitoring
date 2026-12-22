@@ -37,7 +37,7 @@ namespace VeeamRestMonitor
         public string View = "all";
         public int MaxRepos = 12;
         public bool Lookups;
-        public string Lang = "de";
+        public string Lang = "en";
         public int Timeout = 50;
 
         public string Html;
@@ -78,7 +78,7 @@ namespace VeeamRestMonitor
                     else if (i + 1 < args.Length) value = args[++i];
                     else throw new MonitorException(L.T("Wert fehlt für --" + name, "Missing value for --" + name));
                 }
-                if (name == "lang") L.English = value.Trim().ToLowerInvariant().StartsWith("en");
+                if (name == "lang") L.English = L.Parse(value) == "en";
                 if (name == "profile") s.Profile = value; else cli.Add(new KeyValuePair<string, string>(name, value));
             }
 
@@ -165,7 +165,7 @@ namespace VeeamRestMonitor
                 case "view": View = v.Trim().ToLowerInvariant(); break;
                 case "max-repos": MaxRepos = (int)D(n, v); break;
                 case "lookups": Lookups = B(n, v); break;
-                case "lang": Lang = v.Trim().ToLowerInvariant().StartsWith("en") ? "en" : "de"; break;
+                case "lang": Lang = L.Parse(v); break;
                 case "timeout": Timeout = (int)D(n, v); break;
                 case "html": case "out": Html = v; break;
                 case "open": Open = B(n, v); break;

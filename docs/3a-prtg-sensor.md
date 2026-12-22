@@ -36,17 +36,17 @@ Der Kanal **Status** fasst alles zusammen:
 | 1 | 🟡 Warning | Sollte man sich ansehen, z. B. Speicher wird knapp |
 | 2 | 🔴 Down | Handlungsbedarf, z. B. Job fehlgeschlagen |
 
-Der Meldungstext des Sensors nennt die Ursachen, etwa: *„1 Job(s) fehlgeschlagen: SQL-Server; Repository Extent A nur noch 2,9 % frei“*.
+Der Meldungstext des Sensors nennt die Ursachen, etwa: *“1 job(s) failed: SQL-Server; Repository Extent A has only 2.9 % free”*, mit deutschem Profil *„1 Job(s) fehlgeschlagen: SQL-Server; …“*.
 Ist der Veeam-Server nicht erreichbar, geht der Sensor mit der Fehlerursache auf Down.
 
-**Tipp:** Klicke beim Kanal *Status* (oder *Niedrigster freier Speicher*) auf die Stecknadel, um ihn zum Primärkanal zu machen.
+**Tipp:** Klicke beim Kanal *Status* (oder *Lowest free space* / *Niedrigster freier Speicher*) auf die Stecknadel, um ihn zum Primärkanal zu machen.
 
 **Eigene Grenzwerte:** Alle Schwellen wertet das Programm aus, sie werden über Optionen eingestellt. Das hat einen Grund: PRTG übernimmt Grenzwerte
 aus einem Skript nur beim allerersten Scan. Zusätzliche Grenzwerte kannst du in PRTG jederzeit pro Kanal setzen.
 
-## 3.3 Optional: „OK / Warnung / Fehler“ statt 0 / 1 / 2
+## 3.3 Optional: „OK / Warning / Error“ statt 0 / 1 / 2
 
-1. `prtg\lookups\veeamrestmonitor.status.ovl` auf den **PRTG-Core-Server** nach `…\PRTG Network Monitor\lookups\custom` kopieren.
+1. Die Datei aus `prtg\lookups` – `veeamrestmonitor.status.ovl` (Englisch) oder `veeamrestmonitor.status.de.ovl` (Deutsch), passend zur Sprache des Profils – auf den **PRTG-Core-Server** nach `…\PRTG Network Monitor\lookups\custom` kopieren.
 2. In PRTG: **Setup → System Administration → Administrative Tools → Load Lookups and File Lists**.
 3. Den Sensor **neu anlegen**, diesmal mit den Parametern `prtg --profile "default" --lookups`.
 
@@ -58,6 +58,7 @@ aus einem Skript nur beim allerersten Scan. Zusätzliche Grenzwerte kannst du in
 | Zusätzlich HTML-Dashboard schreiben (eine Abfrage für beides) | `prtg --profile "default" --html "C:\inetpub\wwwroot\veeam.html"` |
 | Getrennte Sensoren für Jobs und Speicher | `prtg --profile "default" --view jobs` und `… --view repos` |
 | Viele Repositories (PRTG erlaubt offiziell 50 Kanäle) | `prtg --profile "default" --view repos --max-repos 20` |
+| Deutsche Kanalnamen und Meldungen, unabhängig vom Profil | `prtg --profile "default" --lang de` |
 | Testjobs ausnehmen | `prtg --profile "default" --exclude-jobs "Test*,Lab*"` |
 
 **Ohne Profil, mit Zugangsdaten aus PRTG:** Windows-Zugangsdaten am Gerät hinterlegen, *Environment* auf **Set placeholders as environment values**
@@ -74,14 +75,16 @@ dabei Kennwörter in Umgebungsvariablen stehen und Parameter im Sensor-Protokoll
 
 ## 3.6 Fehlersuche
 
+Die Meldungen erscheinen in der Sprache des Profils, hier Englisch / Deutsch:
+
 | Meldung | Lösung |
 |---|---|
-| Profil … nicht gefunden oder nicht lesbar | `setup` auf **diesem Probe-Rechner** ausführen. Läuft der Sensor unter anderen Windows-Zugangsdaten, braucht dieses Konto Leserechte auf die Profildatei |
-| Anmeldung an Veeam abgelehnt | Kennwort und Rolle prüfen; bei MFA das Konto als Dienstkonto markieren (Schritt 1.5). Sensor bis dahin **pausieren**, damit das Konto nicht durch wiederholte Fehlversuche gesperrt wird |
-| Zertifikat hat sich geändert | Wurde es absichtlich erneuert? Dann `setup` erneut ausführen. Sonst der Ursache nachgehen |
-| Keine Verbindung | Schritt 1.2 auf dem Probe-Rechner wiederholen |
-| Zeitüberschreitung | `--timeout 110` anhängen und im Sensor den Timeout auf 120 setzen |
-| Kanal „Daten übertragen“ fehlt | Benötigt Veeam 12.3 oder neuer |
+| *Profile … not found or not readable* / Profil … nicht gefunden oder nicht lesbar | `setup` auf **diesem Probe-Rechner** ausführen. Läuft der Sensor unter anderen Windows-Zugangsdaten, braucht dieses Konto Leserechte auf die Profildatei |
+| *Veeam rejected the login* / Anmeldung an Veeam abgelehnt | Kennwort und Rolle prüfen; bei MFA das Konto als Dienstkonto markieren (Schritt 1.5). Sensor bis dahin **pausieren**, damit das Konto nicht durch wiederholte Fehlversuche gesperrt wird |
+| *TLS certificate … has changed* / Zertifikat hat sich geändert | Wurde es absichtlich erneuert? Dann `setup` erneut ausführen. Sonst der Ursache nachgehen |
+| *Cannot connect to …* / Keine Verbindung | Schritt 1.2 auf dem Probe-Rechner wiederholen |
+| *Timeout* / Zeitüberschreitung | `--timeout 110` anhängen und im Sensor den Timeout auf 120 setzen |
+| Kanal *Data transferred* / „Daten übertragen“ fehlt | Benötigt Veeam 12.3 oder neuer |
 | Umfangreichere Diagnose | Sensor → Einstellungen → **Result Handling** auf Speichern stellen; Ergebnis liegt unter `C:\ProgramData\Paessler\PRTG Network Monitor\Logs\sensors` |
 
 Den Sensoraufruf kannst du auch von Hand ausführen und dir das XML ansehen:

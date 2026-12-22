@@ -31,5 +31,5 @@ Register-ScheduledTask -TaskName "Veeam Dashboard" -Action $aktion -Trigger $zei
 
 **Variante C – PRTG schreibt es mit:** Option `--html` am Sensor, siehe [PRTG-Sensor](3a-prtg-sensor.md#34-varianten).
 
-Schlägt eine Abfrage fehl, zeigt die Seite deutlich „Keine Daten vom Veeam-Server“ statt eines veralteten grünen Standes. Bei Variante C
-bleibt die letzte Seite stehen, dort meldet PRTG den Fehler; achte auf das Feld „Stand“.
+Schlägt eine Abfrage fehl, zeigt die Seite deutlich „No data from the Veeam server“ („Keine Daten vom Veeam-Server“) statt eines veralteten grünen Standes. Bei Variante C
+bleibt die letzte Seite stehen, dort meldet PRTG den Fehler; achte auf das Feld „As of“ („Stand“).

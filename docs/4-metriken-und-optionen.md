@@ -10,22 +10,22 @@
 
 ## Kanäle und Herkunft
 
-| Kanal | REST-Endpunkt | Ab Version |
-|---|---|---|
-| Status | Zusammenfassung aller Prüfungen | 12.0 |
-| Jobs laufend / aktiviert / deaktiviert | `/jobs/states` | 12.0 |
-| Jobs fehlerhaft (Intervall): mind. ein Lauf gescheitert | `/sessions` | 12.0 |
-| Jobs fehlerhaft (aktuell): letztes Ergebnis ist „Failed“ | `/jobs/states`, `/sessions` | 12.0 |
-| Jobs mit Warnung, Läufe erfolgreich | `/sessions` | 12.0 |
-| Daten übertragen / gelesen | `/taskSessions` | 12.3 |
-| Zeit seit letztem Erfolg | `/jobs/states`, `/sessions` | 12.0 |
-| Repositories in Verwendung | `/backupInfrastructure/repositories/states` | 12.0 |
-| Repositories offline | ebenso; vor 12.3 liefert Veeam keinen Online-Status | 12.3 |
-| Niedrigster / gesamter freier Speicher, frei je Repository | ebenso | 12.0 |
-| Proxys offline | `/backupInfrastructure/proxies/states` | 13.0 |
-| Malware-Ereignisse | `/malwareDetection/events` | 12.1, Rolle siehe Schritt 1.6 |
-| Alter Konfigurationssicherung | `/sessions` | 12.0 |
-| Lizenz Resttage | `/license` | 12.3, nur Administrator |
+| Kanal (Standard: Englisch) | Deutsch (`--lang de`) | REST-Endpunkt | Ab Version |
+|---|---|---|---|
+| Status | Status | Zusammenfassung aller Prüfungen | 12.0 |
+| Jobs running / enabled / disabled | Jobs laufend / aktiviert / deaktiviert | `/jobs/states` | 12.0 |
+| Jobs failed (interval) | Jobs fehlerhaft (Intervall): mind. ein Lauf gescheitert | `/sessions` | 12.0 |
+| Jobs failed (current) | Jobs fehlerhaft (aktuell): letztes Ergebnis ist „Failed“ | `/jobs/states`, `/sessions` | 12.0 |
+| Jobs with warnings (interval), Runs successful (interval) | Jobs mit Warnung, Läufe erfolgreich | `/sessions` | 12.0 |
+| Data transferred / read (interval) | Daten übertragen / gelesen | `/taskSessions` | 12.3 |
+| Time since last success | Zeit seit letztem Erfolg | `/jobs/states`, `/sessions` | 12.0 |
+| Repositories in use | Repositories in Verwendung | `/backupInfrastructure/repositories/states` | 12.0 |
+| Repositories offline | Repositories offline | ebenso; vor 12.3 liefert Veeam keinen Online-Status | 12.3 |
+| Lowest free space, Total free space, Free % …, Free … | Niedrigster / gesamter freier Speicher, frei je Repository | ebenso | 12.0 |
+| Proxies offline | Proxys offline | `/backupInfrastructure/proxies/states` | 13.0 |
+| Malware events (interval) | Malware-Ereignisse | `/malwareDetection/events` | 12.1, Rolle siehe Schritt 1.6 |
+| Configuration backup age | Alter Konfigurationssicherung | `/sessions` | 12.0 |
+| License days left | Lizenz Resttage | `/license` | 12.3, nur Administrator |
 
 „Übertragen“ ist die Menge, die Veeam nach Komprimierung und Deduplizierung vom Quell- zum Ziel-Data-Mover sendet. Bei Backup-Kopien zählt dieselbe Nutzlast erneut, weil sie erneut übertragen wird.
 
@@ -47,7 +47,9 @@
 
 **Keine Sicherung am Wochenende?** Dann erzeugt die 30-Stunden-Schwelle sonntags eine Warnung. Setze `--age-warn 76`.
 
-Alle Optionen zeigt `VeeamRestMonitor.exe help`. Reihenfolge der Auswertung: Standardwerte → Profil → PRTG-Umgebung → Kommandozeile.
+**Sprache:** `--lang en` (Standard) oder `--lang de`; bei `setup` wird die Wahl im Profil gespeichert.
+
+Alle Optionen zeigt `VeeamRestMonitor.exe help` (auf Deutsch: `help --lang de`). Reihenfolge der Auswertung: Standardwerte → Profil → PRTG-Umgebung → Kommandozeile.
 
 ## API-Versionen
 
