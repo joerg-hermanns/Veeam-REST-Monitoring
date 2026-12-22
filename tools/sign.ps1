@@ -1,29 +1,61 @@
 <#
-  Signs a file with the key from the environment variable SIGNING_PFX (Base64) or from -PfxFile, and checks the result.
-  The signature is timestamped, so it stays valid after the certificate has expired.
+  Signs VeeamRestMonitor.exe with YOUR OWN code signing certificate, so that you can allow it in your virus scanner.
+
+  .\sign.ps1                          uses the code signing certificate from the Windows certificate store
+  .\sign.ps1 -Thumbprint 1A2B...      selects one if there are several
+  .\sign.ps1 -PfxFile .\my.pfx        uses a PFX file (asks for the password)
+
+  No certificate yet? Request one from your company CA (template "Code Signing") or run new-signing-certificate.ps1.
+  The signature is timestamped, so it stays valid after the certificate has expired. Only a hash is sent to the timestamp
+  server. Without internet access, use -TimestampServer ''.
 #>
 param(
-    [Parameter(Mandatory = $true)][string]$File,
+    [string]$File,
+    [string]$Thumbprint,
     [string]$PfxFile,
-    [string]$CertDir = (Join-Path $PSScriptRoot '..\certificates'),
     [string]$TimestampServer = 'http://timestamp.digicert.com'
 )
 $ErrorActionPreference = 'Stop'
-[byte[]]$bytes = if ($PfxFile) { [IO.File]::ReadAllBytes((Resolve-Path $PfxFile).ProviderPath) }
-         else { [Convert]::FromBase64String(($env:SIGNING_PFX -replace '[^A-Za-z0-9+/=]', '')) }
-if ($bytes.Length -eq 0) { throw 'No signing key: set SIGNING_PFX or use -PfxFile.' }
-$x509 = 'System.Security.Cryptography.X509Certificates.X509Certificate2'
-$cert = New-Object $x509 (, $bytes)
-$expected = New-Object $x509 ((Resolve-Path (Join-Path $CertDir 'VeeamRestMonitor-Signing.cer')).ProviderPath)
-if ($cert.Thumbprint -ne $expected.Thumbprint) { throw "The signing key does not belong to the certificate in $CertDir." }
-
-for ($try = 1; ; $try++) {
-    $sig = Set-AuthenticodeSignature -FilePath $File -Certificate $cert -HashAlgorithm SHA256 -TimestampServer $TimestampServer -ErrorAction Continue
-    if ($sig -and $sig.TimeStamperCertificate) { break }
-    if ($try -ge 3) { throw 'Signing failed, or the timestamp server did not answer.' }
-    Start-Sleep -Seconds 5
+if (-not $File) {
+    $File = '..\VeeamRestMonitor.exe', '..\dist\VeeamRestMonitor.exe' | ForEach-Object { Join-Path $PSScriptRoot $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $File) { throw 'VeeamRestMonitor.exe not found. Specify it with -File.' }
 }
-# The private CA is not trusted on the build machine, so "UnknownError" (untrusted root) is expected here. "HashMismatch" and "NotSigned" are not.
-$check = Get-AuthenticodeSignature $File
-if ($check.Status -notin 'Valid', 'UnknownError' -or $check.SignerCertificate.Thumbprint -ne $expected.Thumbprint) { throw "Unexpected signature state: $($check.Status)" }
-Write-Host "Signed: $File ($($check.SignerCertificate.Subject), timestamp by $($check.TimeStamperCertificate.Subject))"
+$File = (Resolve-Path -LiteralPath $File).ProviderPath
+
+if ($PfxFile) {
+    $path = (Resolve-Path -LiteralPath $PfxFile).ProviderPath
+    $x509 = 'System.Security.Cryptography.X509Certificates.X509Certificate2'
+    try { $cert = New-Object $x509 $path }   # works if the file has no password
+    catch { $cert = New-Object $x509 ($path, (Read-Host 'Password of the PFX file' -AsSecureString)) }
+} else {
+    $found = @(Get-ChildItem Cert:\CurrentUser\My, Cert:\LocalMachine\My -CodeSigningCert |
+        Where-Object { $_.HasPrivateKey -and $_.NotAfter -gt (Get-Date) -and $_.NotBefore -le (Get-Date) } |
+        Sort-Object Thumbprint -Unique)
+    if ($Thumbprint) {
+        $wanted = $Thumbprint -replace '[^0-9A-Fa-f]', ''
+        $found = @($found | Where-Object { $_.Thumbprint -eq $wanted })
+    }
+    if ($found.Count -eq 0) { throw 'No matching, valid code signing certificate with a private key found. Request one from your CA or run new-signing-certificate.ps1.' }
+    if ($found.Count -gt 1) {
+        $found | Format-Table Thumbprint, Subject, Issuer, NotAfter -AutoSize | Out-String -Width 200 | Write-Host
+        throw 'Several code signing certificates found. Select one with -Thumbprint.'
+    }
+    $cert = $found[0]
+}
+
+$options = @{ FilePath = $File; Certificate = $cert; HashAlgorithm = 'SHA256' }
+if ($TimestampServer) { $options.TimestampServer = $TimestampServer }
+for ($try = 1; ; $try++) {
+    $sig = Set-AuthenticodeSignature @options -ErrorAction Continue
+    if ($sig -and $sig.SignerCertificate -and ($sig.TimeStamperCertificate -or -not $TimestampServer)) { break }
+    if ($try -ge 3) { throw "Signing failed: $(if ($sig) { $sig.StatusMessage }) Can the file be written, and is the timestamp server reachable? Without internet access, use -TimestampServer ''." }
+    Start-Sleep -Seconds 3
+}
+
+$check = Get-AuthenticodeSignature -LiteralPath $File
+if ($check.Status -notin 'Valid', 'UnknownError' -or $check.SignerCertificate.Thumbprint -ne $cert.Thumbprint) { throw "Unexpected signature state: $($check.Status) $($check.StatusMessage)" }
+Write-Host "Signed:     $File"
+Write-Host "Publisher:  $($cert.Subject)"
+Write-Host "Thumbprint: $($cert.Thumbprint)"
+if ($check.Status -eq 'Valid') { Write-Host 'Windows considers the signature valid.' }
+else { Write-Host 'Windows does not trust your CA on this computer yet. Import the CA certificate into "Trusted Root Certification Authorities".' }

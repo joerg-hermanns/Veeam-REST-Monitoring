@@ -17,22 +17,33 @@ You need Windows 10/11 or Windows Server 2016 and newer with .NET Framework 4.7.
 
 ### If the virus scanner blocks the program
 
-Releases that contain a `certificates` folder are digitally signed, with a certificate from a private CA made only for this program. Windows and virus scanners do not know this CA, so you have to allow it once:
+The program is not digitally signed. You can sign it with **your own certificate** and then allow that certificate in your virus scanner. This way you only trust your own CA. Do this on an administrator's machine, in PowerShell in the extracted folder:
 
-- **Virus scanner:** allow the certificate `VeeamRestMonitor-Signing.cer` (or its thumbprint) as a trusted publisher. This also covers future versions.
-- **If the scanner only accepts signatures that Windows considers valid:** distribute `VeeamRestMonitor-CA.cer` by group policy under *Computer Configuration → Policies → Windows Settings → Security Settings → Public Key Policies → Trusted Root Certification Authorities*. On a single machine, in PowerShell as administrator in the program folder:
+1. **Get a certificate** (once):
+   - *With a company CA (Active Directory Certificate Services):* request a certificate from the "Code Signing" template, e.g. in `certmgr.msc` under *Personal → All Tasks → Request New Certificate*.
+   - *Without a CA:* this script creates a small CA and a signing certificate for you, valid for 10 years:
 
-  ```powershell
-  Import-Certificate -FilePath .\certificates\VeeamRestMonitor-CA.cer -CertStoreLocation Cert:\LocalMachine\Root
-  ```
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\tools\new-signing-certificate.ps1 -Name "My Company"
+     ```
+2. **Sign the program:**
 
-Only trust the CA if you obtained the files from this project. It is restricted to code signing, and its private key was discarded after the signing certificate had been issued. To check the signature:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\tools\sign.ps1
+   ```
 
-```powershell
-Get-AuthenticodeSignature .\VeeamRestMonitor.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
-```
+   The script finds the certificate itself. If there are several, select one with `-Thumbprint`; for a PFX file, use `-PfxFile`. Without internet access, add `-TimestampServer ''`; the signature then expires together with the certificate.
+3. **Allow it in the virus scanner:** add the signing certificate or its thumbprint as a trusted publisher. `new-signing-certificate.ps1` puts it at `certificates\Signing.cer`.
+4. **Make Windows trust the CA:** machines in the domain already trust a company CA. Distribute `certificates\CA.cer` by group policy under *Computer Configuration → Policies → Windows Settings → Security Settings → Public Key Policies → Trusted Root Certification Authorities*, or on a single machine as administrator:
 
-`Valid` appears once the CA is trusted; before that, Windows reports an untrusted root certificate. `HashMismatch` means the file was modified: do not run it.
+   ```powershell
+   Import-Certificate -FilePath .\certificates\CA.cer -CertStoreLocation Cert:\LocalMachine\Root
+   ```
+5. Copy the signed EXE to its destination.
+
+**After every update**, repeat step 2 only: sign the new EXE with the same certificate. Anyone who can use the signing key can sign programs that your virus scanner trusts, so protect the account it is stored under.
+
+If the scanner already blocks the EXE during extraction or signing, allow that file temporarily by its SHA-256 hash (`Get-FileHash .\VeeamRestMonitor.exe`). Signing changes the hash.
 
 ## 2.2 Start the setup
 

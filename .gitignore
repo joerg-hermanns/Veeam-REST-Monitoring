@@ -1,4 +1,6 @@
 dist/
+certificates/
+*.pfx
 __pycache__/
 .claude/
 veeam-dashboard.html

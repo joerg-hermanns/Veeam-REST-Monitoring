@@ -17,22 +17,33 @@ Benötigt wird Windows 10/11 oder Windows Server 2016 und neuer mit .NET Framewo
 
 ### Falls der Virenscanner das Programm blockiert
 
-Versionen mit einem Ordner `certificates` sind digital signiert, und zwar mit einem Zertifikat einer eigenen CA, die es nur für dieses Programm gibt. Windows und Virenscanner kennen diese CA nicht, deshalb gibst du sie einmal frei:
+Das Programm ist nicht digital signiert. Du kannst es mit **deinem eigenen Zertifikat** signieren und dieses dann im Virenscanner zulassen. So vertraust du nur deiner eigenen CA. Am besten auf einem Administrator-Rechner, in der PowerShell im entpackten Ordner:
 
-- **Virenscanner:** Das Zertifikat `VeeamRestMonitor-Signing.cer` (oder seinen Fingerabdruck) als vertrauenswürdigen Herausgeber zulassen. Das gilt dann auch für künftige Versionen.
-- **Falls der Scanner nur Signaturen akzeptiert, die Windows für gültig hält:** `VeeamRestMonitor-CA.cer` per Gruppenrichtlinie verteilen, unter *Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Richtlinien für öffentliche Schlüssel → Vertrauenswürdige Stammzertifizierungsstellen*. Auf einem einzelnen Rechner in der PowerShell als Administrator im Programmordner:
+1. **Zertifikat besorgen** (einmalig):
+   - *Mit Firmen-CA (Active Directory-Zertifikatdienste):* ein Zertifikat aus der Vorlage „Codesignatur“ anfordern, z. B. in `certmgr.msc` unter *Eigene Zertifikate → Alle Aufgaben → Neues Zertifikat anfordern*.
+   - *Ohne CA:* Dieses Skript erzeugt dir eine kleine CA und ein Signaturzertifikat, 10 Jahre gültig:
 
-  ```powershell
-  Import-Certificate -FilePath .\certificates\VeeamRestMonitor-CA.cer -CertStoreLocation Cert:\LocalMachine\Root
-  ```
+     ```powershell
+     powershell -ExecutionPolicy Bypass -File .\tools\new-signing-certificate.ps1 -Name "Meine Firma"
+     ```
+2. **Programm signieren:**
 
-Vertraue der CA nur, wenn du die Dateien aus diesem Projekt hast. Sie ist auf Codesignatur beschränkt, und ihr privater Schlüssel wurde nach dem Ausstellen des Signaturzertifikats verworfen. So prüfst du die Signatur:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\tools\sign.ps1
+   ```
 
-```powershell
-Get-AuthenticodeSignature .\VeeamRestMonitor.exe | Format-List Status, SignerCertificate, TimeStamperCertificate
-```
+   Das Skript findet das Zertifikat selbst. Gibt es mehrere, wählst du mit `-Thumbprint` eines aus; für eine PFX-Datei nimmst du `-PfxFile`. Ohne Internetzugang ergänzt du `-TimestampServer ''`; die Signatur läuft dann zusammen mit dem Zertifikat ab.
+3. **Im Virenscanner zulassen:** das Signaturzertifikat oder seinen Fingerabdruck als vertrauenswürdigen Herausgeber eintragen. `new-signing-certificate.ps1` legt es unter `certificates\Signing.cer` ab.
+4. **CA in Windows bekannt machen:** Einer Firmen-CA vertrauen die Rechner der Domäne bereits. `certificates\CA.cer` verteilst du per Gruppenrichtlinie unter *Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Richtlinien für öffentliche Schlüssel → Vertrauenswürdige Stammzertifizierungsstellen* oder auf einem einzelnen Rechner als Administrator:
 
-`Valid` erscheint, sobald der CA vertraut wird; vorher meldet Windows ein nicht vertrauenswürdiges Stammzertifikat. `HashMismatch` heißt, dass die Datei verändert wurde: dann nicht ausführen.
+   ```powershell
+   Import-Certificate -FilePath .\certificates\CA.cer -CertStoreLocation Cert:\LocalMachine\Root
+   ```
+5. Die signierte EXE an ihren Zielort kopieren.
+
+**Nach jedem Update** nur Schritt 2 wiederholen: die neue EXE mit demselben Zertifikat signieren. Wer den Signaturschlüssel benutzen kann, kann Programme signieren, denen dein Virenscanner vertraut. Schütze deshalb das Konto, unter dem er gespeichert ist.
+
+Blockiert der Scanner die EXE schon beim Entpacken oder Signieren, gib sie vorübergehend über ihren SHA-256-Wert frei (`Get-FileHash .\VeeamRestMonitor.exe`). Durch das Signieren ändert sich dieser Wert.
 
 ## 2.2 Einrichtung starten
 

@@ -1,37 +1,31 @@
 <#
-  Creates a private CA and a code signing certificate for VeeamRestMonitor.exe. Run once.
+  Only needed if you have no CA of your own: creates a small private CA and a code signing certificate for sign.ps1.
 
+  - The signing certificate is stored in your personal Windows certificate store. Its key cannot be exported.
   - The CA key exists only in memory and is discarded: nobody can issue further certificates under this CA.
   - The CA is restricted to code signing, so it cannot be abused for web sites or logins.
-  - The signing key goes straight to GitHub as the encrypted secret SIGNING_PFX (requires a logged-in GitHub CLI "gh"),
-    or, with -PfxFile, into an unprotected local file instead. Keep such a file secret.
   - The two public certificates are written to the folder "certificates". They are not secret.
 #>
 param(
+    [string]$Name = 'VeeamRestMonitor',
     [string]$OutDir = (Join-Path $PSScriptRoot '..\certificates'),
-    [string]$PfxFile,
     [int]$Years = 10,
     [switch]$Force
 )
 $ErrorActionPreference = 'Stop'
+if ($Name -notmatch '^[\w .-]+$') { throw 'Name: only letters, digits, spaces, dots, hyphens and underscores are allowed.' }
 $OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
-$caFile = Join-Path $OutDir 'VeeamRestMonitor-CA.cer'
-$signFile = Join-Path $OutDir 'VeeamRestMonitor-Signing.cer'
+$caFile = Join-Path $OutDir 'CA.cer'
+$signFile = Join-Path $OutDir 'Signing.cer'
 if ((Test-Path $caFile) -and -not $Force) {
     throw "$caFile already exists. With -Force a NEW certificate is created; it must then be allowed again everywhere."
-}
-if (-not $PfxFile) {
-    if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) not found. Install it or use -PfxFile.' }
-    Push-Location $PSScriptRoot
-    try { $repo = gh repo view --json nameWithOwner --jq .nameWithOwner } finally { Pop-Location }
-    if ($LASTEXITCODE -ne 0 -or -not $repo) { throw 'GitHub repository not found. Run "gh auth login" first.' }
 }
 
 $ns = 'System.Security.Cryptography'
 $sha = [System.Security.Cryptography.HashAlgorithmName]::SHA256
 $pad = [System.Security.Cryptography.RSASignaturePadding]::Pkcs1
-function New-Request([string]$Name, $Key, [bool]$IsCa) {
-    $r = New-Object "$ns.X509Certificates.CertificateRequest" ("CN=$Name", $Key, $sha, $pad)
+function New-Request([string]$Subject, $Key, [bool]$IsCa) {
+    $r = New-Object "$ns.X509Certificates.CertificateRequest" ("CN=$Subject", $Key, $sha, $pad)
     $usage = if ($IsCa) { 'KeyCertSign, CrlSign' } else { 'DigitalSignature' }
     $oids = New-Object "$ns.OidCollection"
     [void]$oids.Add((New-Object "$ns.Oid" '1.3.6.1.5.5.7.3.3'))   # code signing
@@ -47,30 +41,28 @@ $to = $from.AddYears($Years)
 $caKey = New-Object "$ns.RSACng" 3072
 $signKey = New-Object "$ns.RSACng" 3072
 try {
-    $ca = (New-Request 'VeeamRestMonitor Private CA' $caKey $true).CreateSelfSigned($from, $to)
+    $ca = (New-Request "$Name Private CA" $caKey $true).CreateSelfSigned($from, $to)
     $serial = New-Object byte[] 16
     $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($serial); $rng.Dispose()
     $serial[0] = $serial[0] -band 0x7F
     # The signing certificate must not outlive the CA.
-    $cert = (New-Request 'VeeamRestMonitor Code Signing' $signKey $false).Create($ca, $from, $ca.NotAfter, $serial)
+    $cert = (New-Request "$Name Code Signing" $signKey $false).Create($ca, $from, $ca.NotAfter, $serial)
     $withKey = [System.Security.Cryptography.X509Certificates.RSACertificateExtensions]::CopyWithPrivateKey($cert, $signKey)
-    $pfx = $withKey.Export('Pfx')
 
-    if ($PfxFile) {
-        [IO.File]::WriteAllBytes($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($PfxFile), $pfx)
-    } else {
-        [Convert]::ToBase64String($pfx) | gh secret set SIGNING_PFX --repo $repo
-        if ($LASTEXITCODE -ne 0) { throw 'The secret could not be stored on GitHub. Nothing was changed.' }
-    }
     [void](New-Item -ItemType Directory -Force $OutDir)
+    # Reload with a persistent, non-exportable key; "withKey" itself only has a key in memory.
+    $flags = [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]'UserKeySet, PersistKeySet'
+    $stored = New-Object "$ns.X509Certificates.X509Certificate2" ($withKey.Export('Pfx'), '', $flags)
+    $store = New-Object "$ns.X509Certificates.X509Store" ('My', 'CurrentUser')
+    $store.Open('ReadWrite')
+    try { $store.Add($stored) } finally { $store.Close() }
     [IO.File]::WriteAllBytes($caFile, $ca.Export('Cert'))
     [IO.File]::WriteAllBytes($signFile, $cert.Export('Cert'))
 } finally {
     $caKey.Dispose(); $signKey.Dispose()
 }
 Write-Host "CA certificate:      $caFile"
-Write-Host "  SHA-1 thumbprint:  $($ca.Thumbprint)"
 Write-Host "Signing certificate: $signFile"
-Write-Host "  SHA-1 thumbprint:  $($cert.Thumbprint)"
+Write-Host "Thumbprint:          $($cert.Thumbprint)"
 Write-Host "Valid until:         $($cert.NotAfter.ToString('yyyy-MM-dd'))"
-Write-Host $(if ($PfxFile) { "Signing key:         $PfxFile (keep secret!)" } else { "Signing key:         stored as secret SIGNING_PFX in $repo" })
+Write-Host 'Next step:           sign.ps1'
