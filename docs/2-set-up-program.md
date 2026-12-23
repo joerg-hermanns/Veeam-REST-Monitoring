@@ -33,6 +33,13 @@ The program is not digitally signed. You can sign it with **your own certificate
    ```
 
    The script finds the certificate itself. If there are several, select one with `-Thumbprint`; for a PFX file, use `-PfxFile`. Without internet access, add `-TimestampServer ''`; the signature then expires together with the certificate.
+   **Certificate on a YubiKey:** `sign.ps1` finds it as soon as Windows lists it in `certmgr.msc` under *Personal → Certificates*. Install the [YubiKey Smart Card Minidriver](https://www.yubico.com/support/download/smart-card-drivers-tools/) for this. Slot 9C (*Digital Signature*) usually asks for the PIN for every signature. The driver supports such keys from firmware 5.2.7 on, but only after you switch it on once as administrator:
+
+   ```powershell
+   reg add HKLM\SOFTWARE\Yubico\ykmd /v SupportAlwaysPin /t REG_DWORD /d 1 /f
+   ```
+
+   Then restart Windows, plug the YubiKey in again and wait a few seconds. Run `sign.ps1` under your own account, not in a window started as a different user.
 3. **Allow it in the virus scanner:** add the signing certificate or its thumbprint as a trusted publisher. `new-signing-certificate.ps1` puts it at `certificates\Signing.cer`.
 4. **Make Windows trust the CA:** machines in the domain already trust a company CA. Distribute `certificates\CA.cer` by group policy under *Computer Configuration → Policies → Windows Settings → Security Settings → Public Key Policies → Trusted Root Certification Authorities*, or on a single machine as administrator:
 

@@ -5,6 +5,9 @@
   .\sign.ps1 -Thumbprint 1A2B...      selects one if there are several
   .\sign.ps1 -PfxFile .\my.pfx        uses a PFX file (asks for the password)
 
+  Smart cards and YubiKeys work as well: Windows asks for the PIN. If the certificate is not found, see
+  docs\2-set-up-program.md, "Certificate on a YubiKey".
+
   No certificate yet? Request one from your company CA (template "Code Signing") or run new-signing-certificate.ps1.
   The signature is timestamped, so it stays valid after the certificate has expired. Only a hash is sent to the timestamp
   server. Without internet access, use -TimestampServer ''.
@@ -35,7 +38,7 @@ if ($PfxFile) {
         $wanted = $Thumbprint -replace '[^0-9A-Fa-f]', ''
         $found = @($found | Where-Object { $_.Thumbprint -eq $wanted })
     }
-    if ($found.Count -eq 0) { throw 'No matching, valid code signing certificate with a private key found. Request one from your CA or run new-signing-certificate.ps1.' }
+    if ($found.Count -eq 0) { throw 'No matching, valid code signing certificate with a private key found. Request one from your CA or run new-signing-certificate.ps1. If it is on a YubiKey or smart card: see "Certificate on a YubiKey" in docs\2-set-up-program.md.' }
     if ($found.Count -gt 1) {
         $found | Format-Table Thumbprint, Subject, Issuer, NotAfter -AutoSize | Out-String -Width 200 | Write-Host
         throw 'Several code signing certificates found. Select one with -Thumbprint.'
@@ -43,12 +46,17 @@ if ($PfxFile) {
     $cert = $found[0]
 }
 
+# With a smart card, every attempt asks for the PIN and a wrong one uses up a PIN try. Therefore never repeat automatically.
+$onCard = -not $PfxFile -and [bool]((certutil.exe -user -silent -store My $cert.Thumbprint) -match 'Smart Card')
+$maxTries = if ($onCard) { 1 } else { 3 }
+if ($onCard) { Write-Host 'The key is on a smart card or YubiKey. Windows now asks for the PIN.' }
+
 $options = @{ FilePath = $File; Certificate = $cert; HashAlgorithm = 'SHA256' }
 if ($TimestampServer) { $options.TimestampServer = $TimestampServer }
 for ($try = 1; ; $try++) {
     $sig = Set-AuthenticodeSignature @options -ErrorAction Continue
     if ($sig -and $sig.SignerCertificate -and ($sig.TimeStamperCertificate -or -not $TimestampServer)) { break }
-    if ($try -ge 3) { throw "Signing failed: $(if ($sig) { $sig.StatusMessage }) Can the file be written, and is the timestamp server reachable? Without internet access, use -TimestampServer ''." }
+    if ($try -ge $maxTries) { throw "Signing failed: $(if ($sig) { $sig.StatusMessage }) Can the file be written, and is the timestamp server reachable? Without internet access, use -TimestampServer ''." }
     Start-Sleep -Seconds 3
 }
 

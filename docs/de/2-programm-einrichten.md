@@ -33,6 +33,13 @@ Das Programm ist nicht digital signiert. Du kannst es mit **deinem eigenen Zerti
    ```
 
    Das Skript findet das Zertifikat selbst. Gibt es mehrere, wählst du mit `-Thumbprint` eines aus; für eine PFX-Datei nimmst du `-PfxFile`. Ohne Internetzugang ergänzt du `-TimestampServer ''`; die Signatur läuft dann zusammen mit dem Zertifikat ab.
+   **Zertifikat auf einem YubiKey:** `sign.ps1` findet es, sobald Windows es in `certmgr.msc` unter *Eigene Zertifikate → Zertifikate* anzeigt. Dafür brauchst du den [YubiKey Smart Card Minidriver](https://www.yubico.com/support/download/smart-card-drivers-tools/). Slot 9C (*Digitale Signatur*) verlangt normalerweise bei jeder Signatur die PIN. Solche Schlüssel unterstützt der Treiber ab Firmware 5.2.7, aber erst, wenn du das einmal als Administrator einschaltest:
+
+   ```powershell
+   reg add HKLM\SOFTWARE\Yubico\ykmd /v SupportAlwaysPin /t REG_DWORD /d 1 /f
+   ```
+
+   Danach Windows neu starten, den YubiKey neu einstecken und einige Sekunden warten. Starte `sign.ps1` unter deinem eigenen Konto, nicht in einem Fenster, das als anderer Benutzer läuft.
 3. **Im Virenscanner zulassen:** das Signaturzertifikat oder seinen Fingerabdruck als vertrauenswürdigen Herausgeber eintragen. `new-signing-certificate.ps1` legt es unter `certificates\Signing.cer` ab.
 4. **CA in Windows bekannt machen:** Einer Firmen-CA vertrauen die Rechner der Domäne bereits. `certificates\CA.cer` verteilst du per Gruppenrichtlinie unter *Computerkonfiguration → Richtlinien → Windows-Einstellungen → Sicherheitseinstellungen → Richtlinien für öffentliche Schlüssel → Vertrauenswürdige Stammzertifizierungsstellen* oder auf einem einzelnen Rechner als Administrator:
 
