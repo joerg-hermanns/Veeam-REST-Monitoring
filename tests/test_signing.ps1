@@ -24,7 +24,9 @@ Assert-That ((& $exe version) -match '^\d') 'signed program runs'
 
 $other = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=Other' -CertStoreLocation Cert:\CurrentUser\My
 Assert-That ((Get-Failure { & "$tools\sign.ps1" -File $exe }) -like '*Several*') 'asks to choose between several certificates'
-& "$tools\sign.ps1" -File $exe -Thumbprint $thumb.ToLower() -TimestampServer ''
+# Same call as in the documentation: "powershell -File" treats arguments differently from a call within PowerShell.
+powershell -NoProfile -ExecutionPolicy Bypass -File "$tools\sign.ps1" -File $exe -Thumbprint $thumb.ToLower() -NoTimestamp
+Assert-That ($LASTEXITCODE -eq 0) 'documented call with powershell -File'
 $s = Get-AuthenticodeSignature $exe
 Assert-That ($s.Status -eq 'Valid' -and -not $s.TimeStamperCertificate) 'selection by thumbprint, without timestamp'
 

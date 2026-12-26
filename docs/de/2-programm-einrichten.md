@@ -32,7 +32,7 @@ Das Programm ist nicht digital signiert. Du kannst es mit **deinem eigenen Zerti
    powershell -ExecutionPolicy Bypass -File .\tools\sign.ps1
    ```
 
-   Das Skript findet das Zertifikat selbst. Gibt es mehrere, wählst du mit `-Thumbprint` eines aus; für eine PFX-Datei nimmst du `-PfxFile`. Ohne Internetzugang ergänzt du `-TimestampServer ''`; die Signatur läuft dann zusammen mit dem Zertifikat ab.
+   Das Skript findet das Zertifikat selbst. Gibt es mehrere, wählst du mit `-Thumbprint` eines aus; für eine PFX-Datei nimmst du `-PfxFile`. Ohne Internetzugang ergänzt du `-NoTimestamp`; die Signatur läuft dann zusammen mit dem Zertifikat ab.
    **Zertifikat auf einem YubiKey:** `sign.ps1` findet es, sobald Windows es in `certmgr.msc` unter *Eigene Zertifikate → Zertifikate* anzeigt. Dafür brauchst du den [YubiKey Smart Card Minidriver](https://www.yubico.com/support/download/smart-card-drivers-tools/). Slot 9C (*Digitale Signatur*) verlangt normalerweise bei jeder Signatur die PIN. Solche Schlüssel unterstützt der Treiber ab Firmware 5.2.7, aber erst, wenn du das einmal als Administrator einschaltest:
 
    ```powershell

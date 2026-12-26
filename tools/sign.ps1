@@ -10,15 +10,17 @@
 
   No certificate yet? Request one from your company CA (template "Code Signing") or run new-signing-certificate.ps1.
   The signature is timestamped, so it stays valid after the certificate has expired. Only a hash is sent to the timestamp
-  server. Without internet access, use -TimestampServer ''.
+  server. Without internet access, use -NoTimestamp.
 #>
 param(
     [string]$File,
     [string]$Thumbprint,
     [string]$PfxFile,
-    [string]$TimestampServer = 'http://timestamp.digicert.com'
+    [string]$TimestampServer = 'http://timestamp.digicert.com',
+    [switch]$NoTimestamp   # a switch, because "powershell -File" loses an empty argument such as -TimestampServer ''
 )
 $ErrorActionPreference = 'Stop'
+if ($NoTimestamp) { $TimestampServer = '' }
 if (-not $File) {
     $File = '..\VeeamRestMonitor.exe', '..\dist\VeeamRestMonitor.exe' | ForEach-Object { Join-Path $PSScriptRoot $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
     if (-not $File) { throw 'VeeamRestMonitor.exe not found. Specify it with -File.' }
@@ -56,7 +58,14 @@ if ($TimestampServer) { $options.TimestampServer = $TimestampServer }
 for ($try = 1; ; $try++) {
     $sig = Set-AuthenticodeSignature @options -ErrorAction Continue
     if ($sig -and $sig.SignerCertificate -and ($sig.TimeStamperCertificate -or -not $TimestampServer)) { break }
-    if ($try -ge $maxTries) { throw "Signing failed: $(if ($sig) { $sig.StatusMessage }) Can the file be written, and is the timestamp server reachable? Without internet access, use -TimestampServer ''." }
+    if ($try -ge $maxTries) {
+        $reason = if ($sig) { $sig.StatusMessage }
+        $now = Get-AuthenticodeSignature -LiteralPath $File
+        if ($TimestampServer -and $now.SignerCertificate.Thumbprint -eq $cert.Thumbprint -and -not $now.TimeStamperCertificate) {
+            throw "The file is signed, but WITHOUT a timestamp, so the signature expires with the certificate. $reason Is the timestamp server reachable? Run the script again, or use -NoTimestamp if this is intended."
+        }
+        throw "Signing failed: $reason Can the file be written, and is the certificate still valid?"
+    }
     Start-Sleep -Seconds 3
 }
 
